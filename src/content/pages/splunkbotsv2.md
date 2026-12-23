@@ -37,7 +37,7 @@ index="botsv2" sourcetype="stream:http" src_ip="10.0.2.101"
 
 We are then presented with a table of 107 different values. We know that Amber's company is in the beer/brewing industry, so we could manually sift through the results until we identify a domain name that may be associated to this industry. After manually sifting through the data, we identified the value of `www.berkbeer.com`. Based on the domain name and its possible association to the beer/brewing industry, this is likely the competitor's website.
 
-**Answer: www.berkbeer.com**
+**Answer:** `www.berkbeer.com`
 
 ![Q1_3](https://raw.githubusercontent.com/chan2git/splunk-bots/be77ecab1714e0f1f15cc0561fc31678ad34e0a3/botsv2/images/Q1_3.png)
 
@@ -69,7 +69,7 @@ index="botsv2" sourcetype="stream:smtp" amber
 
 ![Q3_1](https://raw.githubusercontent.com/chan2git/splunk-bots/be77ecab1714e0f1f15cc0561fc31678ad34e0a3/botsv2/images/Q3_1.png)
 
-Examining the results show us that the fields `sender`, `sender_alias`, and `sender_email` is of interest to us, and we've identified the email assocaited with Amber (`aturing@froth.ly`).
+Examining the results show us that the fields `sender`, `sender_alias`, and `sender_email` is of interest to us, and we've identified the email associated with Amber (`aturing@froth.ly`).
 
 ![Q3_2](https://raw.githubusercontent.com/chan2git/splunk-bots/be77ecab1714e0f1f15cc0561fc31678ad34e0a3/botsv2/images/Q3_2.png)
 
@@ -162,9 +162,9 @@ If we examine the Interesting Fields section, we see that there is a field calle
 **Answer: 7.0.4**
 
 
-### Q202: What is the public IPv4 address of the server running www.brewertalk[.]com?
+### Q202: What is the public IPv4 address of the server running `www.brewertalk[.]com`?
 
-We can likely find this information within the sourcetype `stream:http` and build a SPL query that looks for events related to www.brewertalk[.]com and filters for destination ports equal to 80 or 443 (as expected for a web server). Additionally, we'll add in the splunk command `stats count by dest_ip` to see if there is one particular IP address that stands out with a substantial amount of events.
+We can likely find this information within the sourcetype `stream:http` and build a SPL query that looks for events related to `www.brewertalk[.]com` and filters for destination ports equal to 80 or 443 (as expected for a web server). Additionally, we'll add in the splunk command `stats count by dest_ip` to see if there is one particular IP address that stands out with a substantial amount of events.
 
 ```
 index="botsv2" sourcetype="stream:http" www.brewertalk.com (dest_port=80 OR dest_port=443)
@@ -173,14 +173,14 @@ index="botsv2" sourcetype="stream:http" www.brewertalk.com (dest_port=80 OR dest
 
 ![Q200-2_1](https://raw.githubusercontent.com/chan2git/splunk-bots/be77ecab1714e0f1f15cc0561fc31678ad34e0a3/botsv2/images/Q200-2_1.png)
 
-Right away, we see that 172.31.4.249 has a really high count number, but this address is in the private address space so we know this cannot be the answer. The only other address is a public IP address, which is likely the public address of the server running www.brewertalk[.]com.
+Right away, we see that 172.31.4.249 has a really high count number, but this address is in the private address space so we know this cannot be the answer. The only other address is a public IP address, which is likely the public address of the server running `www.brewertalk[.]com`.
 
 **Answer: 52.42.208.228**
 
 
-### Q203: Provide the IP address of the system used to run a web vulnerability scan against www.brewertalk.com.
+### Q203: Provide the IP address of the system used to run a web vulnerability scan against `www.brewertalk.com`.
 
-We can can reasonably assume that the IP address conducting the web vulnerability scan will likely have a substantial amount of hits from web crawling, port scanning, etc. We can build the below SPL query and see if there are any IP addresses that stand out.
+We can reasonably assume that the IP address conducting the web vulnerability scan will likely have a substantial amount of hits from web crawling, port scanning, etc. We can build the below SPL query and see if there are any IP addresses that stand out.
 
 ```
 index="botsv2" sourcetype="stream:http" www.brewertalk.com
@@ -209,7 +209,7 @@ index="botsv2" sourcetype="stream:http" www.brewertalk.com src_ip="45.77.65.211"
 
 
 
-Th `top` command reveals to us the top 10 values with the most counts. We see two paths that catch our eyes: `/member.php` and `/search.php`. However, `/member.php` has a substantially higher count, therefore likely being under attacked in some way.
+The `top` command reveals to us the top 10 values with the most counts. We see two paths that catch our eyes: `/member.php` and `/search.php`. However, `/member.php` has a substantially higher count, therefore likely being under attack in some way.
 
 **Answer: /member.php**
 
@@ -293,12 +293,12 @@ Interestingly, on 08/19/2017 we see that there's a file called `Frothly_marketin
 **Answer: Frothly_marketing_campaign_Q317.pptx.crypt**
 
 
-### Q302: There is a Games of Thrones movie file that was encrypted as well. What season and episode is it? 
+### Q302: There is a Game of Thrones movie file that was encrypted as well. What season and episode is it? 
 
 This should be a relatively straightforward query. We know that the Game of Thrones movie file is on Mallory's host machine and that the encrypted files have a `.crypt` file extension. We can reasonably assume that the file name probably contains some variation of the string "GOT" or "Game of Thrones". Adding `(GOT OR *Thrones)` should capture most of the possible naming conventions one can expect for this Game of Thrones file.
 
 ```
-index="botsv2" host="MACLORY-AIR13" *.crypt (GOT OR *Thrones")
+index="botsv2" host="MACLORY-AIR13" *.crypt (GOT OR *Thrones)
 ```
 
 ![Q300-2_1](https://raw.githubusercontent.com/chan2git/splunk-bots/be77ecab1714e0f1f15cc0561fc31678ad34e0a3/botsv2/images/Q300-2_1.png)
@@ -333,9 +333,9 @@ If we expand the `columns` field within our events, we're presented with additio
 
 To figure out this answer, we need to identify the malware file itself and see if there is a hash value of it somewhere within Splunk. We can then take the hash value and run it through VirusTotal, which would give us more details and insight into the malware, including the language it's written in.
 
-Logically, we can try to think of where the malware could be hidden. Potentially, it could be placed in a folder where files are readily downloaded or is frequently accessed by the user. To figure out the directory path, we'll need to figure out what Mallory's username is on her device (which we think isa Macbook). We know that MacOS typically has a typical user directory path of "/Users/username". 
+Logically, we can try to think of where the malware could be hidden. Potentially, it could be placed in a folder where files are readily downloaded or is frequently accessed by the user. To figure out the directory path, we'll need to figure out what Mallory's username is on her device (which we think is a MacBook). We know that MacOS typically has a typical user directory path of "/Users/username". 
 
-We can search through the sourcetype `osquery_results` which will likely contain information on the actions and files assocaited with Mallory's host machine. OSquery can be thought of as something akin to Windows Sysmon but is cross-OS platform and is based around a SQL-like/relational database structure. For the purposes of using OSquery in a SIEM like Splunk, we'll just need to know that it's useful for security monitoring and event logging.
+We can search through the sourcetype `osquery_results` which will likely contain information on the actions and files associated with Mallory's host machine. OSquery can be thought of as something akin to Windows Sysmon but is cross-OS platform and is based around a SQL-like/relational database structure. For the purposes of using OSquery in a SIEM like Splunk, we'll just need to know that it's useful for security monitoring and event logging.
 
 With this information in mind, we can build the below SPL query and examine the values for the field `columns.path`
 
@@ -356,7 +356,7 @@ With this new information, we can now revise our SPL query to include any subdir
 
 
 
-Taking a closer look at the singular value for `columns.target_path`, it seems to be referencing an "important" and seemingly urgent file from HR housed in the Downloads subfolder. Notice how the file name addresses Mallory by her username? I don't know about you, but I don't think your employer's HR department knows what your pesonal laptop's username is. Could this be caused by a malicious script which inserts the host machine's username as part of the filename?
+Taking a closer look at the singular value for `columns.target_path`, it seems to be referencing an "important" and seemingly urgent file from HR housed in the Downloads subfolder. Notice how the file name addresses Mallory by her username? I don't know about you, but I don't think your employer's HR department knows what your personal laptop's username is. Could this be caused by a malicious script which inserts the host machine's username as part of the filename?
 
 ![Q300-4_3](https://raw.githubusercontent.com/chan2git/splunk-bots/be77ecab1714e0f1f15cc0561fc31678ad34e0a3/botsv2/images/Q300-4_3.png)
 
@@ -400,7 +400,7 @@ Checking the relations tab of the VirusTotal page will indicate that there are 2
 ### Q307: From the question above, what is the fully-qualified domain name (FQDN) of the second (alphabetically) contacted C&C server?
 
 
-See solution to Q306. The other domain destionation is eidk.hopto.org.
+See solution to Q306. The other domain destination is eidk.hopto.org.
 
 **Answer: eidk.hopto.org**
 
@@ -416,7 +416,9 @@ Logs and details related to emails can be found within the sourcetype `stream:sm
 
 ![Q401_1](https://raw.githubusercontent.com/chan2git/splunk-bots/be77ecab1714e0f1f15cc0561fc31678ad34e0a3/botsv2/images/Q401_1.png)
 
-We can see that there's only one value for the field `attach_filename{}`, which is `invoice.zip`, which is likely the malicious attachment.
+We can see that there's only one value for the field `attach_filename{}`, `invoice.zip`, which is likely the malicious attachment.
+
+**Answer: invoice.zip**
 
 ### Q402: What is the password to open the zip file?
 
@@ -459,7 +461,7 @@ index=botsv2 winsys32.dll
 
 ![Q404_1](https://raw.githubusercontent.com/chan2git/splunk-bots/be77ecab1714e0f1f15cc0561fc31678ad34e0a3/botsv2/images/Q404_1.png)
 
-Interestingly, when we view the values for the field `process`, it looks like winsys32.dll is associated with executing FTP. We can invesigate further by revising our SPL query to search through the sourcetype `stream:ftp` and filtering for only downloads.
+Interestingly, when we view the values for the field `process`, it looks like winsys32.dll is associated with executing FTP. We can investigate further by revising our SPL query to search through the sourcetype `stream:ftp` and filtering for only downloads.
 
 ```
 index=botsv2 sourcetype="stream:ftp" loadway=Download
@@ -467,11 +469,11 @@ index=botsv2 sourcetype="stream:ftp" loadway=Download
 
 ![Q404_2](https://raw.githubusercontent.com/chan2git/splunk-bots/be77ecab1714e0f1f15cc0561fc31678ad34e0a3/botsv2/images/Q404_2.png)
 
-We immediately see an event that has Korean characters for it's filename. Definitely not normal for an American company.
+We immediately see an event that has Korean characters for its filename. Definitely not normal for an American company.
 
 Use CyberChef to encode/decode unicode characters as needed to submit the answer.
 
-**Answer:**
+**Answer:** `나는_데이비드를_사랑한다.hwp`
 
 
 
@@ -499,11 +501,11 @@ When examining the interesting fields, we see that there is a field called `tag`
 
 
 ```
-indeex=botsv2 Account_Domain=Frothly schtasks.exe tag=privileged
+index=botsv2 Account_Domain=Frothly schtasks.exe tag=privileged
 
 ```
  
-We see the one singular event and within it we can see a very interesting string for the Process Command Line. The value references "schtasks.exe" which is mentioned in the lab hint, and it seems to be something that is done daily based on the `SC DAILY` string. We also know that it appears to run a PowerShell script based on the string referencing powershell.exe. Even more interestingly, the string subsuquent to calling powershell.exe appears suspicious and seems to be encoded in Base64.
+We see the one singular event and within it we can see a very interesting string for the Process Command Line. The value references "schtasks.exe" which is mentioned in the lab hint, and it seems to be something that is done daily based on the `SC DAILY` string. We also know that it appears to run a PowerShell script based on the string referencing powershell.exe. Even more interestingly, the string subsequent to calling powershell.exe appears suspicious and seems to be encoded in Base64.
 
 ![Q406_3](https://raw.githubusercontent.com/chan2git/splunk-bots/be77ecab1714e0f1f15cc0561fc31678ad34e0a3/botsv2/images/Q406_3.png)
 

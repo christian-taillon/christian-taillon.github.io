@@ -119,6 +119,7 @@ permalink: /zdr-endpoints/
     width: 100%;
     height: 45px;
     background-color: #fff;
+    color: #333;
     transition: border-color 0.2s, box-shadow 0.2s;
   }
 
@@ -455,7 +456,7 @@ permalink: /zdr-endpoints/
 
 <div class="zdr-info" style="--card-accent: #007bff; background: #e7f3ff;">
   <h3 style="color: #004085;">🌍 About <a href="https://opencode.ai/go" style="color: #007bff;">OpenCode Go</a></h3>
-  <p style="color: #004085;"><strong>OpenCode Go uses ZDR policy providers.</strong> This plan is designed primarily for international users, with models hosted in the US, EU, and Singapore for stable global access. Our providers follow a zero-retention policy and do not use your data for model training. <a href="https://opencode.ai/go#privacy" style="color: #007bff;">See the privacy section &rarr;</a></p>
+  <p style="color: #004085;"><strong>Check each model before you send sensitive data.</strong> OpenCode says training and retention terms vary by model. By default, Go blocks paid endpoints that train on your requests, and an owner or admin can change that. <a href="https://opencode.ai/go#privacy" style="color: #0056b3;">See the privacy details for each model &rarr;</a></p>
 </div>
 
 <div class="filter-bar">

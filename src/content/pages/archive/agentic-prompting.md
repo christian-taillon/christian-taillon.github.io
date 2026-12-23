@@ -81,12 +81,14 @@ sitemap: false
 
 ## TL;DR: Key Prompting Insights
 
-<div class="feature-highlight" markdown="1">
+<div class="feature-highlight">
+
 *   **Front-load Instructions:** Place critical rules, constraints, and roles at the very beginning of the prompt.
 *   **Be Explicit:** Use authoritative language like "MUST" and "REQUIRED" instead of polite requests.
 *   **Force English:** For international models, explicitly instruct: "ALWAYS respond in English unless asked to translate" to maintain reasoning quality.
 *   **Structure Thoughts:** Require the model to use XML tags or markdown sections to separate `<reasoning>`, `<plan>`, and `<execution>`.
 *   **Tool First:** Explicitly instruct the agent to verify facts with tools rather than relying on internal knowledge.
+
 </div>
 
 ### Agentic System Prompt Template
@@ -182,12 +184,14 @@ Your response **MUST** be structured to first include your internal thought proc
 
 To build effective agentic systems, Google's documentation emphasizes several foundational strategies. These apply across both standard interactions and complex agentic workflows.
 
-<div class="feature-highlight" markdown="1">
+<div class="feature-highlight">
+
 *   **Be Precise and Direct:** State goals clearly. Avoid overly persuasive language.
 *   **Use Consistent Structure:** Employ clear delimiters (like XML tags or Markdown) to separate context, instructions, and tasks.
 *   **Prioritize Critical Instructions:** Front-load essential constraints, roles, and output formats in the system instruction.
 *   **Define Parameters:** Explicitly explain any ambiguous terms.
 *   **Control Verbosity:** Explicitly request conversational or detailed responses if the default efficient output isn't desired.
+
 </div>
 
 ---

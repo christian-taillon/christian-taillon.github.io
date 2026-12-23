@@ -110,6 +110,20 @@ body {
   text-underline-offset: 0.18em;
   text-decoration-thickness: 0.08em;
 }
+/* Cards with a fixed light background keep dark text in both themes. */
+.prose :where(
+    .zdr-info, .filter-bar, .endpoint-card, .analysis-card, .chart-figure, .thesis-callout, .source-note, .takeaway,
+    .strategy-card, .info-card, .section-card, .table-shell, .chart-card, .light-card
+  ) {
+  --tw-prose-body: #333333;
+  --tw-prose-headings: #333333;
+  --tw-prose-bold: #1f2937;
+  --tw-prose-links: #1f2937;
+  --tw-prose-code: #1f2937;
+  --tw-prose-captions: #475569;
+  --tw-prose-counters: #64748b;
+  color: #333333;
+}
 .prose :where(img):not(:where([class~='not-prose'] *)) { border-radius: 0.75rem; }
 
 /* Readable links on the light background: text color plus a brand underline. */

@@ -7,8 +7,6 @@ sitemap: false
 
 > **Archived page:** This guide reflects vLLM-era assumptions from 2025 and is retained for reference only. **Don't copy its commands:** some use options that vLLM doesn't have. For current deployment details, use the [official vLLM documentation](https://docs.vllm.ai/) and the [Local LLM Stack Guide](/llm_stack).
 
-# 🚀 vLLM Production Deployment Guide
-
 ## 🔥 **What is vLLM?**
 
 **vLLM** is a high-performance LLM inference and serving system designed for production workloads. It provides:

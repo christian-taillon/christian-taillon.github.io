@@ -48,7 +48,7 @@ A model file can be a program. Some formats run code the moment you load them, s
 
 My [`fickle_pickle`](https://github.com/christian-taillon/fickle_pickle) repo shows a file that looks like ordinary saved data and runs code when it's loaded.
 
-![Diagram of pickle serialization](/image/pickle.png)
+![Terminal screenshot of a pickle file running code when it is loaded](/image/pickle.png)
 
 ## Reference
 
