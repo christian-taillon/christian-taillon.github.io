@@ -1,291 +1,139 @@
 ---
 layout: page
-title: "SOC L1 Inteview"
+title: "SOC Analyst Interview"
+description: "SOC interview questions with short answers, from core terms to triage."
 permalink: /socinterview
 ---
-<link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
-# SOC L1
 
-### Basic Vocab
-```
-asset - what you are trying to protect
-threat - something that can affect the CIA triad
-vulnerability - a weakness or flaw in a security program that, if exploited, threatens the CIA triad
-risk - a potential for damage to the CIA triad as a result of a threat
-exploit - program/code designed to take advantage of a vulnerability
+Short answers to use as a starting point. In an interview, add an example of your own.
 
-Severity = Asset Priority * Threat Impact
-Risk  = Probability *  Severity
-```
+**Jump to:** [Core terms](#core-terms) · [Malware](#malware) · [Windows events](#windows-events) · [Detection](#detection) · [Triage](#triage-and-response) · [Network](#network) · [Web](#web-attacks) · [Crypto](#cryptography) · [L2](#soc-l2)
 
-What is the CIA Triad?
-```
-Confidentiality | Integrity | Availability
-```
+## Core terms
 
-What are some types of Malware that you can tell me about?
-  - followup: ...besides ransomware.
+| Term | Meaning |
+| :--- | :--- |
+| CIA triad | Confidentiality, integrity, availability |
+| Asset | What you're protecting |
+| Threat | Something that could harm an asset |
+| Vulnerability | A weakness that a threat can use |
+| Exploit | Code or a technique that uses a vulnerability |
+| Risk | How likely harm is, and how bad it would be |
+| IoC | Evidence that a compromise may have happened |
+| IoA | Behavior that suggests an attack is under way |
 
-```
-Malware - Malicious Software
-PUP - Potentially Unwanted Program
-Adware - serves unwanted or malicious advertising
-Virus - infects other programs to copy its self
-Worm - a virus that can spread over a network, often targetting known exploits
-Trojan - program pretending to be legitimate or desired software
-Bots - program performing automated tasks (no direct human interaction required)
-Botnet - collections of bots
-Cryptominer - Malware that mines cryptocurrency on a users device on behalf of an adversary
-Scareware - makes false claims about a virus infecting a device, typically involving a request for payment to solve the issue.
-Ransomware (targets Availability) - Malware that encrypts a file system allowing adversaries to require companies to pay a ransom for a decryption key
-Extortionware/leakware, aka. Double Extortion Ransomware (targets CONFIDENTIALITY) - like ransomware but also involves malware uploading encrypted data (or part of encrypted data) to be released to the public if the target doesn't pay
+**Name some common indicators.** IP address, domain, URL, file hash, filename, mutex, registry key, email address, email subject, user agent.
 
-```
+**What else might point to a compromise?** Regular beaconing, impossible travel, a spike in failed logons, new unapproved accounts, unknown software, or odd registry changes.
 
-What is an IoC?
+## Malware
 
-```
-A piece of observable forensics that suggests an endpoint or environment may have been compromised.
-```
+| Type | What it does |
+| :--- | :--- |
+| Virus | Attaches to other files and spreads when they run |
+| Worm | Spreads by itself over a network |
+| Trojan | Pretends to be something you want |
+| Ransomware | Encrypts data for payment. Double extortion also steals it and threatens to leak it |
+| Infostealer | Takes passwords, cookies, and tokens |
+| Bot, botnet | A controlled machine, and a group of them |
+| Cryptominer | Uses your hardware to mine cryptocurrency |
+| Adware, PUP | Unwanted ads or software |
+| Scareware | Fake warnings that push you to pay |
 
-What is the difference between IoC and an IoA?
+## Windows events
 
-```
-IoC - Indicates Compromise
-IoA - Indicator of Attack
-```
+**Which logs matter most?** Security, System, and Application, plus PowerShell and Sysmon if they're enabled.
 
+| ID | Meaning |
+| :--- | :--- |
+| 4624 / 4625 | Logon succeeded / failed |
+| 4634 | Logoff |
+| 4648 | Logon with explicit credentials |
+| 4672 | Special privileges given to a new logon |
+| 4688 | Process created |
+| 4697 | Service installed |
+| 4698 to 4702 | Scheduled task created, deleted, enabled, disabled, or updated |
+| 4719 | Audit policy changed |
+| 4720, 4722, 4725 | User account created, enabled, disabled |
+| 4723, 4724 | Password change attempted, password reset attempted |
+| 4728, 4732, 4756 | Member added to a global, local, or universal security group |
+| 4740, 4767 | Account locked, unlocked |
+| 4768, 4769, 4771 | Kerberos ticket requested, service ticket requested, pre-authentication failed |
+| 1102 | Security log cleared |
 
-
-What are some of the common examples of a Cyber Observables Indicator (aka IoC/IoA)? <br>
-`email address, `hosts`, `ip`, `filehash`, `filename`, `mutex`, `registry`, `url`, `cidr`, `email subject`, `user-agent`
-
-Generally speaking, are some other Indicators of Compromise in the environment?
-```
-Answers along the lines of:
-Unusual, rare, or otherwise anomalous rhythmic DNS requests
-Unusual, rare, or otherwise anomalous network traffic
-Impossible Travel Events
-Unknown and unapproved applications on a system
-A surge in Invalid login or access attempts
-A surge in domain activity from an entity
-New and Unapproved User Account Creation
-Suspicious Registry changes
-etc...
-```
-
-What event logs are available (by default) on Windows Operating Systems?
-```
-Security | Applicatoin | System
-```
-
-List some common Windows Event Log Codes.
-```
-Event ID :	Desc
-4624	Successful account log on
-4625	Failed account log on
-4634	An account logged off
-4648	A logon attempt was made with explicit credentials
-4719	System audit policy was changed.
-4964	A special group has been assigned to a new log on
-1102	Audit log was cleared. This can relate to a potential attack
-4720	A user account was created
-4722	A user account was enabled
-4723	An attempt was made to change the password of an account
-4725	A user account was disabled
-4728	A user was added to a privileged global group
-4732	A user was added to a privileged local group
-4756	A user was added to a privileged universal group
-4738	A user account was changed
-4740	A user account was locked out
-4767	A user account was unlocked
-4735	A privileged local group was modified
-4737	A privileged global group was modified
-4755	A privileged universal group was modified
-4772	A Kerberos authentication ticket request failed
-4777	The domain controller failed to validate the credentials of an account.
-4782	Password hash an account was accessed
-4616	System time was changed
-4657	A registry value was changed
-4697	An attempt was made to install a service
-4698, 4699, 4700, 4701, 4702	Events related to Windows scheduled tasks being created, modified, deleted, enabled or disabled
-4946	A rule was added to the Windows Firewall exception list
-4947	A rule was modified in the Windows Firewall exception list
-4950	A setting was changed in Windows Firewall
-4954	Group Policy settings for Windows Firewall has changed
-5025	The Windows Firewall service has been stopped
-```
-
-Tell us about some controls that are commonly used to secure a company.
-```
-Firewall|Anti-Virus|EDR|NDR|Proxy|ESG|IDS/IPS|secret managers|SIEM|App Whitelisting|Script Control|UBA/UEBA|CASB|Vulnerability Scanners|MFA/2FA|SOAR|etc
-```
 ## Detection
-What is the difference between IDS and IPS?
 
-```
-IDS - detects security events
-IPS - has the capability to block security events
-```
+**IDS or IPS?** An IDS detects and alerts. An IPS sits in the traffic path and can block.
 
+**What does a SIEM add?** It collects events from many sources so you can search, correlate, and alert on them. An IDS is one of those sources.
 
-What is the difference been a SIEM and IDS, and IPS?
+**What is EDR?** Endpoint detection and response. It records activity on a device, detects suspicious behavior, and lets you respond, for example by isolating the host.
 
-```
-SIEM - combines security information management and security event management - collects and aggregates events for alerting, analysis/investigation
-NIDS - event generation - uses signatures, pattern matching, reputation scoring, or anomaly detection to generate security events in network traffic
-HIDS - event generation - uses signatures, pattern matching, reputation scoring, or anomaly detection to generate security events on a host
-```
+**Name some common controls.** Firewall, EDR, NDR, email gateway, web proxy, MFA, application allowlisting, vulnerability scanner, secrets manager, SIEM, SOAR.
 
-What is EDR?
-```
-Endpoint Detection and Response (aka endpoint threat detection and response) - endpoint security solution that logs and monitors devices to detect and investigate cyber intrusions
-```
+**How is machine learning used in security?** Open-ended. Listen for a real example and its limits.
 
-What are some common ways the Cyber Industry uses machine learning?
-```
-open-ended
-```
+## Triage and response
 
-## Triage
-What sources might you use to examine the reputation of a filehash or ip?
+**How would you check the reputation of an IP or hash?** VirusTotal, Cisco Talos, AlienVault OTX, AbuseIPDB, GreyNoise, or your own threat intelligence platform.
 
-```
-VirusTotal|OTX|Cymon|PassiveTotal|ThreatConnect|Threat Crowd|Threat Miner|IBM X-Force|Talos
-```
+**How would you analyze a file safely?** In a sandbox such as Hybrid Analysis, ANY.RUN, or Joe Sandbox. Public sandboxes can share what you upload, so never send sensitive files.
 
-What resources might you use to analyze a file dynamically?
-```
-Hybrid Analysis | Any.Run | Joe's Sandbox | OPSWAT
-```
+**An IP address is attacking you. What do you do?** Check whether anything got through, block it, look for the same activity from other sources, and write it up. A block alone isn't the whole answer.
 
-## Containment | Remediation | Escalation
-How would you defend our network from that IP if there was an attack from a specific IP address?
-```
-Block the IP addresses
-```
-
-What is the difference between dropping traffic and denying/rejecting traffic on a firewall?
-
-```
-deny - will send an ICMP type 3 (destination unreachable) response
-drop - no notification of denial / silently stops traffic
-```
-
-What are some SQL Injection Types?
-```
-In-band | Inferential | Out-of-Band
-```
-
-How do you prevent SQL Injection Attacks?
-
-What are some XXS Countermeasures
-```
-Encoding the output
-Applying filters at the point where input is received
-Using appropriate response headers
-Enabling content security policy
-Escaping untrusted characters
-```
+**Drop or reject?** A drop discards traffic silently. A reject tells the sender, with a TCP reset or an ICMP unreachable message.
 
 ## Network
-What's the difference between TCP and UDP?
-```
-TCP - creates sessions, slower but reliable (unicast)
-UDP - fast but not guaranteed, shout (unicast, multicast, broadcast)
-```
 
-What steps are involved in TCP handshake setup?
-```
-SYN
-SYN-ACK
-ACK
-Congrats. You're established.
-```
+**TCP or UDP?** TCP sets up a connection and delivers data reliably and in order. UDP just sends, which is faster but not guaranteed.
 
-## Cryptographic
-What is SSL and how does it work?
-```
-Wraps TCP session an encrypted tunnel to secure data in packets.
-```
+**What is the TCP handshake?** SYN, SYN-ACK, ACK.
 
-What's the difference between encoding, encrypting, and hashing? What is each used for?
-```
-encoding - (AVAILABILITY) reversible transformation of data format to preserve data usability
-encrypting - (CONFIDENTIALITY) secure encoding of data to allow only authorized access to decrypt to reveal the original text
-hashing - (INTEGRITY) one way unique(ish) summary of data used for integrity
-```
+**Name the OSI layers.** Physical, data link, network, transport, session, presentation, application.
 
-How does encryption work?
-  - Symmetric and Asymmetric
-```
-Symmetric - private key used to encrypt and decrypt
-Asymmetric - a public key is used to encrypt, and a separate private key is used to decrypt
-```
+**What is SNMP?** Simple Network Management Protocol, for monitoring and managing devices. It works at the application layer, usually over UDP 161 and 162.
 
-What is a salted hash, and what does it protect against?
-```
-A salt is random data that is applied to a hashed password stored in the password database to protect against known hash attacks.
-```
+**What is ARP poisoning?** ARP maps IP addresses to MAC addresses on a local network. An attacker sends false replies so traffic for another host comes to them.
 
+**What is MAC spoofing?** Changing the MAC address a device reports in software.
 
+**List five common ports.** 22 SSH, 53 DNS, 80 HTTP, 443 HTTPS, 3389 RDP.
 
-What are the OSI layers?
-```
-App
-Presentation
-Session
-Transport
-Network
-Data Link
-Physical
-```
+## Web attacks
 
-What is SNMP?
-  At what layer does this protocol exist `network.`
-```
-Simple Network Management Protocol is the standard / protocol for obtaining and organizing information about managed devices.
-```
+**What are the types of SQL injection?** In-band, inferential (blind), and out-of-band.
 
-What is MAC Spoofing?
-```
-Hardware manufacturers write MAC addresses; however, users can "mask" it on the software side so that the device appears to have a different MAC address.
-```
+**How do you prevent it?** Parameterized queries first. Then input validation and least-privilege database accounts.
 
-What is ARP?
-  Describe ARP poisoning/flooding?
-```
-Address Resolution Protocol maps IPs to MAC addresses for a LAN. ARP poisoning is where an attacker sends a "spoofed" ARP message on a LAN to associate the attacker's MAC address with the IP of another host.
-```
+**How do you prevent XSS?** Encode output for its context, sanitize any HTML you must accept, and add a content security policy.
 
-## Open-Ended Questions:
-Can you list five common TCP ports and their protocols?
+**What is CSRF?** A site tricks a signed-in user's browser into sending a request. Anti-CSRF tokens and SameSite cookies help prevent it.
 
-Choose either XSRF, XXS, Phishing, or SQL Injection attack. Describe two attacks and how to detect and prevent them.
+## Cryptography
 
-What are some steps you would take to secure a server?
+| Question | Answer |
+| :--- | :--- |
+| Encoding | Changes the format. Anyone can reverse it |
+| Encryption | Hides data. You need the key to read it |
+| Hashing | One-way fingerprint, used to check integrity |
+| Symmetric | One shared key encrypts and decrypts |
+| Asymmetric | A public key encrypts, and the private key decrypts |
+| Salt | Random data added to each password before hashing. It defeats precomputed tables |
 
-What do you know about application security?
+**What does TLS do?** It encrypts traffic, protects it from changes, and proves the server's identity with a certificate. SSL is its older, insecure predecessor.
 
+## Open-ended
 
-# SOC L2
-Can you write a snort signature?
+- Pick phishing, XSS, CSRF, or SQL injection. How would you detect and prevent it?
+- How would you secure a new server?
+- What do you know about application security?
 
-Can you write a Yara rule?
+## SOC L2
 
-What is a file mutex?
-
-Can you configure IP Tables?
-
-Can you describe a POODLE attacks?
-
-```
-Man-in-the-middle exploit to fall back to SSL 3.0.
-The attacker needs to make 256 SSL 3.0 requests to reveal one byte of encrypted messages.
-```
-
-Describe how HeartBleed works.
-
-What makes DNS monitoring so important? (Open ended)
-
-Name some attributes about an alert that you might use to triage it.
+- Write a [Suricata or Snort rule](/snort-suricata-guide) or a [YARA rule](/yara-rule-guide).
+- Which details in an alert help you triage it?
+- Why is DNS monitoring so useful?
+- What is a mutex, and why would malware create one?
+- How would you restrict a Linux host with `nftables` or `iptables`?
+- **Explain POODLE.** A man-in-the-middle forces a fallback to SSL 3.0, then uses a padding flaw to recover data, at about 256 requests per byte.
+- **Explain Heartbleed.** A missing length check in OpenSSL's heartbeat let anyone read up to 64 KB of server memory per request, including keys and passwords.

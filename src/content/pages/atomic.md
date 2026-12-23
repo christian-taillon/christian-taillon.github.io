@@ -3,18 +3,17 @@ layout: page
 title: "AtomicTest"
 permalink: /atomic
 ---
-<link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
 
 For binary to not be quarantined, Windows Defender must be disabled on Windows Host running HyperV and Windows10 lab.
 
 Activity should be run from Windows 10 lab.
 
-Disable windows defender on the Host and VM and run the following command to rebuilt the binary:
+Disable windows defender on the Host and VM and run the following command to rebuild the binary:
 
 ## Set up Tools (and disable Windows Defender)
 Note: Run on target Win10 Lab and the Host OS
 ```powershell
-## Quick Script for Effecient Tool Dropping
+## Quick Script for Efficient Tool Dropping
 ## Disable Windows Defender Before Downloading Atomic
 Set-MpPreference -drtm $True
 Set-MpPreference -dbm $True
@@ -36,7 +35,7 @@ Invoke-AtomicTest T1218.010-1,2
 Invoke-AtomicTest T1218.010 -TestNumbers 1,2
 # or using the short form ..
 ```
-If you run things manually, be sure to run the cleanup. If you let `Invoke-AtomicTest` run the test, it will clean up after its self.
+If you run things manually, be sure to run the cleanup. If you let `Invoke-AtomicTest` run the test, it will clean up after itself.
 
 ## Generic and Recognizable Techniques Using Atomic
 T1053.005-1 Scheduled Task Startup Script

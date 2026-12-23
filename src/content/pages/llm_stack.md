@@ -1,365 +1,145 @@
 ---
 layout: page
 title: Local LLM Stack Guide
+description: "Run Open WebUI, Ollama, private web search, and speech on your own hardware with Podman."
 permalink: /llm_stack
-
 ---
 
-# Local LLM Stack Guide: OpenWebUI, Ollama, SearXNG, and Speech
+A private AI setup on your own machine: **Ollama** runs the models, **Open WebUI** is the interface, **SearXNG** adds web search, and a speech server adds a voice.
 
-## Introduction
+**Jump to:** [Quick start](#quick-start) · [Run it as a service](#run-it-as-a-service) · [Web search](#add-web-search) · [Speech](#add-speech) · [Security](#security) · [Fix problems](#fix-problems)
 
-This is the canonical local LLM stack page. It keeps the practical deployment notes in one place: OpenWebUI, Ollama, SearXNG search, OpenEDAI Speech, containers, GPU access, mounted volumes, API keys, and host-network tradeoffs.
+## Quick start
 
-Running containers with Podman provides enhanced security through unprivileged containers and rootless execution. Using `systemctl --user` for systemd services allows for better process management without requiring root privileges. While this guide uses Podman, the commands can be adapted for Docker with minor modifications.
-
-Rootless containers reduce host risk, but they do not erase the risk of broad mounts, host networking, GPU passthrough, or API keys inside the service environment.
-
-## Quick OpenWebUI Options
-
-If you only need OpenWebUI quickly, these are the common shapes.
-
-### OpenWebUI with GPU support
+Already running Ollama on this machine? This is all you need:
 
 ```bash
-docker run -d \
-  -p 3000:8080 \
-  --gpus all \
+docker run -d --name open-webui --restart always \
+  -p 127.0.0.1:3000:8080 \
   --add-host=host.docker.internal:host-gateway \
   -v open-webui:/app/backend/data \
-  --name open-webui \
-  --restart always \
-  ghcr.io/open-webui/open-webui:cuda
-```
-
-GPU passthrough and mounted application state are meaningful access. Do not put secrets in the container environment unless you need them, and do not expose port `3000` beyond the host without authentication and a reverse proxy you trust.
-
-### OpenWebUI with bundled Ollama
-
-```bash
-docker run -d \
-  -p 3000:8080 \
-  --gpus=all \
-  -v ollama:/root/.ollama \
-  -v open-webui:/app/backend/data \
-  --name open-webui \
-  --restart always \
-  ghcr.io/open-webui/open-webui:ollama
-```
-
-This is convenient, but it couples model storage and the web app into one deployment shape. Fine for a lab box. For a shared system, split services and be explicit about volumes and credentials.
-
-### OpenWebUI with existing Ollama
-
-```bash
-docker run -d \
-  --network=host \
-  -v open-webui:/app/backend/data \
-  -e OLLAMA_BASE_URL=http://127.0.0.1:11434 \
-  --name open-webui \
-  --restart always \
   ghcr.io/open-webui/open-webui:main
 ```
 
-`--network=host` removes Docker's network namespace boundary. Use it when it solves a real connectivity problem. Prefer explicit port mappings when possible.
+Open `http://localhost:3000`. The first account you create is the admin.
 
-### OpenAI API only
+**No models listed?** Ollama listens only on `127.0.0.1` by default, so a container can't reach it. Set `OLLAMA_HOST` for the Ollama service ([how to](https://docs.ollama.com/faq)), and block port 11434 from the rest of your network.
 
-```bash
-docker run -d \
-  -p 3000:8080 \
-  -e OPENAI_API_KEY=$OPENAI_API_KEY \
-  -v open-webui:/app/backend/data \
-  --name open-webui \
-  --restart always \
-  ghcr.io/open-webui/open-webui:main
-```
+| Need | Change |
+| :--- | :--- |
+| Ollama included | Use the `:ollama` image, and add `-v ollama:/root/.ollama` |
+| NVIDIA GPU with Docker | Use the `:cuda` or `:ollama` image, and add `--gpus all` |
+| Ollama on another server | Add `-e OLLAMA_BASE_URL=http://server:11434` |
+| A cloud provider | Add its key in the admin settings, not on the command line |
 
-Use scoped keys where possible. Assume any admin user of the OpenWebUI instance can route prompts through configured providers.
+## Run it as a service
 
-## Setting Up SearXNG
+With Podman, a **Quadlet** file turns a container into a systemd service. No root needed.
 
-### 1. Service Configuration
-
-Create the systemd service configuration:
-
-```bash
-mkdir -p ~/.config/systemd/user/
-nano ~/.config/systemd/user/searxng.quadlet.service
-```
-
-Add the following content (replace "christian" with your username):
+Create `~/.config/containers/systemd/open-webui.container`:
 
 ```ini
 [Unit]
-Description=SearXNG Podman Container
-After=network.target
+Description=Open WebUI
+
+[Container]
+Image=ghcr.io/open-webui/open-webui:main
+ContainerName=open-webui
+PublishPort=127.0.0.1:3000:8080
+Volume=open-webui:/app/backend/data
+Environment=OLLAMA_BASE_URL=http://host.containers.internal:11434
 
 [Service]
-ExecStart=/usr/bin/podman run --replace \
-  --name searxng \
-  -v /home/christian/github/searxng/settings.yml:/etc/searxng/settings.yml:Z \
-  -p 8081:8080 \
-  docker.io/searxng/searxng:latest
-ExecStop=/usr/bin/podman stop -t 10 searxng
-ExecStopPost=/usr/bin/podman rm -f searxng
-# Service configuration
 Restart=always
-RestartSec=10
-Type=simple
-Environment=HOME=/home/christian
 
 [Install]
 WantedBy=default.target
 ```
 
-### 2. SearXNG Settings
-
-Create the settings file:
+Start it, and keep it running after you log out:
 
 ```bash
-mkdir -p ~/github/searxng
-nano ~/github/searxng/settings.yml
+systemctl --user daemon-reload
+systemctl --user start open-webui
+loginctl enable-linger $USER
 ```
 
-Add the following configuration:
+There's no `systemctl enable` step. Podman reads the `[Install]` section for you.
+
+**GPU:** use the `:cuda` image and add `AddDevice=nvidia.com/gpu=all`. The [CDI guide](/cdi) covers the setup.
+
+## Add web search
+
+**1.** Create `~/searxng/settings.yml`. Open WebUI needs the `json` format:
 
 ```yaml
 use_default_settings: true
 server:
-    port: 8080
-    bind_address: "0.0.0.0"
-    secret_key: "Generate_A_Random_Key_Here"
-    base_url: http://localhost:8081/
-    image_proxy: false
-    http_protocol_version: "1.0"
-
+  secret_key: "replace-me"   # openssl rand -hex 32
 search:
-    safe_search: 0
-    autocomplete: "google"
-    default_lang: "en"
-    ban_time_on_fail: 5
-    max_ban_time_on_fail: 120
-
-ui:
-    static_path: ""
-    templates_path: ""
-    default_theme: simple
-    default_locale: en
-    results_on_new_tab: false
+  formats:
+    - html
+    - json
 ```
 
-### 3. Enable and Start SearXNG
-
-```bash
-systemctl --user daemon-reload
-systemctl --user enable --now searxng
-```
-
-## Setting Up Open-WebUI
-
-### 1. Service Configuration
-
-```bash
-nano ~/.config/systemd/user/open-webui.quadlet.service
-```
-
-Add the following content (replace "christian" with your username):
+**2.** Create `~/.config/containers/systemd/searxng.container`:
 
 ```ini
 [Unit]
-Description=Open Web UI Podman Container
-After=network.target
+Description=SearXNG
+
+[Container]
+Image=docker.io/searxng/searxng:latest
+ContainerName=searxng
+PublishPort=127.0.0.1:8081:8080
+Volume=%h/searxng:/etc/searxng:Z
 
 [Service]
-ExecStart=/usr/bin/podman run --replace \
-  --name open-webui \
-  --network=host \
-  -v open-webui:/app/backend/data \
-  -e OLLAMA_BASE_URL=http://localhost:11434 \
-  -e USE_CUDA_DOCKER=True \
-  --device nvidia.com/gpu=all \
-  ghcr.io/open-webui/open-webui:cuda
-
-ExecStop=/usr/bin/podman stop -t 10 open-webui
-ExecStopPost=/usr/bin/podman rm -f open-webui
-# Service configuration
 Restart=always
-RestartSec=10
-Type=simple
-Environment=HOME=/home/christian
 
 [Install]
 WantedBy=default.target
 ```
 
-Security note: `--network=host` gives the container the host network namespace, and `--device nvidia.com/gpu=all` exposes GPU devices. That may be the right tradeoff for a single-user lab box. For shared systems, prefer explicit port mappings, separate service users, scoped API keys, and narrow volume mounts.
+**3.** Let the two containers talk. Create an empty network file, `~/.config/containers/systemd/ai.network`, containing only `[Network]`. Add `Network=ai.network` to the `[Container]` section of both services, then reload and restart them.
 
-### 2. Enable and Start Open-WebUI
+**4.** In Open WebUI, go to the admin **Settings > Web Search**. Turn it on, choose `searxng`, and set the query URL to `http://searxng:8080/search`.
 
-```bash
-systemctl --user daemon-reload
-systemctl --user enable --now open-webui
-```
+## Add speech
 
-## Setting Up OpenEDAI Speech
+This guide used to cover OpenedAI Speech, which is [no longer updated](https://github.com/matatonic/openedai-speech). Its author points to these instead. Both offer an OpenAI-compatible API:
 
-### 1. Clone Repository
-
-```bash
-git clone https://github.com/matatonic/openedai-speech
-cd openedai-speech
-```
-
-### 2. Docker Compose Configuration
-
-Create `docker-compose.yml`:
-
-```yaml
-services:
-  server:
-    build:
-      dockerfile: Dockerfile
-    image: ghcr.io/matatonic/openedai-speech
-    env_file: speech.env
-    ports:
-      - "8000:8000"
-    volumes:
-      - ./voices:/app/voices
-      - ./config:/app/config
-    restart: unless-stopped
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
-```
-
-### 3. Environment Configuration
-
-Create `speech.env`:
-
-```env
-COQUI_TOS_AGREED=1
-CUDA_VISIBLE_DEVICES=0
-PORT=8000
-```
-
-### 4. Voice Configuration
-
-Create `config/voice_to_speaker.yaml`:
-
-```yaml
-tts-1:
-  alloy:
-    model: voices/en_US-libritts_r-medium.onnx
-    speaker: 79 # 64, 79, 80, 101, 130
-  echo:
-    model: voices/en_US-libritts_r-medium.onnx
-    speaker: 134 # 52, 102, 134
-  echo-alt:
-    model: voices/en_US-ryan-high.onnx
-    speaker: #159 # 55, 90, 132, 136, 137, 159
-  fable:
-    model: voices/en_GB-northern_english_male-medium.onnx
-    speaker: # default speaker
-  onyx:
-    model: voices/en_US-libritts_r-medium.onnx
-    speaker: 159 # 55, 90, 132, 136, 137, 159
-  nova:
-    model: voices/en_US-libritts_r-medium.onnx
-    speaker: 107 # 57, 61, 107, 150, 162
-  shimmer:
-    model: voices/en_US-libritts_r-medium.onnx
-    speaker: 163
-  norman:
-    model: voices/en_US-norman-medium.onnx
-    speaker: 159 # 55, 90, 132, 136, 137, 159
-  bryce:
-    model: voices/en_US-libritts_r-medium.onnx
-    speaker: # default
-tts-1-hd:
-  alloy-alt:
-    model: xtts
-    speaker: voices/alloy-alt.wav
-  alloy:
-    model: xtts
-    speaker: voices/alloy.wav
-  echo:
-    model: xtts
-    speaker: voices/echo.wav
-  fable:
-    model: xtts
-    speaker: voices/fable.wav
-  onyx:
-    model: xtts
-    speaker: voices/onyx.wav
-  nova:
-    model: xtts
-    speaker: voices/nova.wav
-  shimmer:
-    model: xtts
-    speaker: voices/shimmer.wav
-
-```
-
-### 5. Deploy OpenEDAI Speech
+| Project | Good for |
+| :--- | :--- |
+| [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) | Text to speech, on a CPU or GPU |
+| [Speaches](https://speaches.ai/) | Speech to text and text to speech |
 
 ```bash
-docker-compose up -d
+podman run -d --name kokoro -p 127.0.0.1:8880:8880 \
+  ghcr.io/remsky/kokoro-fastapi-cpu:latest
 ```
 
-## Integrating Web Search in Open-WebUI
+Then set the audio engine to OpenAI in Open WebUI's admin audio settings, and point it at the server's `/v1` address.
 
-1. Navigate to Extensions in Open-WebUI
-2. Install the Web Search extension: https://openwebui.com/t/constliakos/web_search/
-3. Configure the extension:
-   - Set SearXNG URL to: `http://dockerlocalhost:8081`
-   - Enable the extension in your chat settings
+## Security
 
-## Service Management
+- **Keep ports local.** The examples publish on `127.0.0.1` only. For remote access, use a VPN or a reverse proxy with sign-in.
+- **Avoid `--network=host`.** It removes the container's network isolation.
+- **Functions and tools run Python on your server.** Read them before you install them.
+- **Rootless isn't bulletproof.** A mounted folder, a GPU, or an API key is still exposed to the container.
+- **Check the model file too.** See [LLM Model Format Security](/llm_security).
 
-### Check Service Status
+## Fix problems
 
-```bash
-# For SearXNG
-systemctl --user status searxng
+| Problem | Try |
+| :--- | :--- |
+| Service won't start | `journalctl --user -u open-webui` |
+| Quadlet file ignored | `/usr/lib/systemd/system-generators/podman-system-generator --user --dryrun` |
+| No models listed | Check `OLLAMA_HOST`, as in the [quick start](#quick-start) |
+| Search returns `403` | Add `json` to SearXNG's `formats` |
+| GPU not found | `nvidia-ctk cdi list` |
 
-# For Open-WebUI
-systemctl --user status open-webui
+## Reference
 
-# For OpenEDAI Speech
-docker-compose ps
-```
-
-### View Logs
-
-```bash
-# For SearXNG
-journalctl --user -u searxng
-
-# For Open-WebUI
-journalctl --user -u open-webui
-
-# For OpenEDAI Speech
-docker-compose logs
-```
-
-## Troubleshooting
-
-1. If services fail to start, check logs for errors
-2. Ensure all ports are available and not in use
-3. Verify NVIDIA drivers and CUDA are properly installed
-4. Check file permissions for mounted volumes
-
-## Notes
-
-- Replace all instances of "christian" with your username
-- Adjust ports if there are conflicts
-- Ensure proper GPU support for OpenEDAI Speech
-- Back up configuration files before making changes
-- All services run as unprivileged containers for enhanced security
-
-This setup provides a complete environment for AI interactions with web search capabilities and text-to-speech synthesis, all running as unprivileged containers for enhanced security.
+- [Open WebUI documentation](https://docs.openwebui.com/)
+- [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)

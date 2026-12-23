@@ -1,209 +1,220 @@
 ---
 layout: page
 title: "Splunk Cheatsheet | Splunk Commands Reference"
-description: "Comprehensive Splunk SPL cheatsheet with essential commands for log analysis, threat hunting, and SIEM operations. Quick reference for cybersecurity professionals."
+description: "Copy-ready SPL snippets for log analysis, threat hunting, and SIEM operations."
 permalink: /spl
 ---
-<link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
-## Splunk Quick Cheat Sheet
 
-**DNS Lookup**
-```
-| lookup dnslookup clientip as dest_ip OUTPUT clienthost as dest_host
-```
-**DNS Independent IP Resolution**
-```
-| inputlookup tHostInfo
-| search src_ip=$IPADDRESS$ OR src_host=$HOSTNAME$
-```
+Snippets that start with `|` go after your base search. New to SPL? Start with the [beginner guide](/spl-beginner).
 
-**Event Frequency**
-```
-| stats count by signature
-    `comment("define variables")`
-| eval days = 10
-| eval events_perShift = round(count / ((days * 24)/4),3)
-| eval events_perDay = round(count / days,2)
-| eval events_perWeek = round(count / (days / 7),2)
-| sort - count
-| fields - count days
-| table signature events_perShift events_perDay events_perWeek
-| addcoltotals labelfield=signature label=Total
-```
+**Jump to:** [Explore](#explore-your-data) · [Time](#time) · [Clean up fields](#clean-up-fields) · [Multivalue](#multivalue-fields) · [Hunt and enrich](#hunt-and-enrich) · [Visualize](#visualize)
 
-**Get the earliest and latest time for an observed field value**
-```
-| stats earliest(_time) as firstTime latest(_time) as lastTime by dest
-| eval firstTime=strftime(firstTime,"%Y-%m-%d %H:%M:%S")
-| eval lastTime=strftime(lastTime,"%Y-%m-%d %H:%M:%S")
-```
+## Explore your data
 
-**Create Unique Time Fields for `stats` Searches**
-```
-| eval dayMonth=strftime(_time, "%d") + " " + strftime(_time, "%B")
-| eval hourDay=strftime(_time, "%H") + " " + strftime(_time, "%j")
-| eval weekYear=strftime(_time, "%U")
-```
+**Indexes that contain events**
 
-**List All Available Indexes with Events**
 ```
 | eventcount summarize=false index=*
 | search count!=0
 | dedup index
 | fields - server
 ```
-**List All Available Non-Internal Indexes with Events**
-```
-| eventcount summarize=false index=*
-| search count!=0  NOT index IN (audit_summary, cim_modactions, endpoint_summary, lastchanceindex, notable, notable_summary, risk, summary, tc_app_logs, threat_activity)
-| dedup index
-| fields - server
-```
 
-**List All Available Sourcetypes in an Index**
+**Sourcetypes in an index**
+
 ```
 | metadata type=sourcetypes index=foo
-| eval firstTime=strftime(firstTime,"%Y-%m-%d %H:%M:%S")
-| eval lastTime=strftime(lastTime,"%Y-%m-%d %H:%M:%S")
-| eval recentTime=strftime(recentTime,"%Y-%m-%d %H:%M:%S")
+| foreach firstTime lastTime recentTime
+    [ eval <<FIELD>>=strftime('<<FIELD>>', "%Y-%m-%d %H:%M:%S") ]
 ```
 
-**Better FieldSummary with Event Coverage**
+**Field summary with event coverage**
+
 ```
-index=pa_log sourcetype="pan:traffic" | fieldsummary
+index=pa_log sourcetype="pan:traffic"
+| fieldsummary
 | eventstats max(count) as total
-| eval event_coverage = round(((count / total)*100),2)."%"
+| eval event_coverage=round((count/total)*100, 2)."%"
 ```
 
-**Lower case all fields**
+**Alert volume per shift, day, and week**
+
+Set `days` to match your time range and `shift_hours` to match your team.
+
 ```
-| foreach "*" [eval <<FIELD>>=lower('<<FIELD>>') ]
+| stats count by signature
+| eval days=10, shift_hours=8
+| eval per_shift=round(count/(days*24/shift_hours), 2)
+| eval per_day=round(count/days, 2)
+| eval per_week=round(count/(days/7), 2)
+| sort - count
+| table signature per_shift per_day per_week
+| addcoltotals labelfield=signature label=Total
 ```
 
-**Make time human readable**
-```
-eval mytime=strftime(_time,"%Y-%m-%d %H:%M:%S")
-```
+**Your user context**
 
-**Remove Domain from Device**
-```
-|rex field=dest "^(?<dest>.*?)[\.|$]"
-```
-
-**Normalize User Field from WinEventlog**
-```
-| eval user=lower(if(match(user,".*\\\\.*"), replace(user,".*\\\\",""), user)),
-```
-
-**Get current user context**
 ```
 | rest /services/authentication/current-context splunk_server=local
 ```
 
-**Group By Octet** <br>
-***2 Octets***
+## Time
+
+**Readable time**
+
 ```
-| rex field=src_ip "(?<subnet>\d+\.\d+)+\.\d+\.\d+"
-| stats count by subnet
-```
-***3 Octets***
-```
-| rex field=ip "(?<subnet>\d+\.\d+\.\d+)\.\d+"
-| stats count by subnet
+| eval mytime=strftime(_time, "%Y-%m-%d %H:%M:%S")
 ```
 
-**Use of now**
+**First and last time a value was seen**
+
+```
+| stats earliest(_time) as firstTime latest(_time) as lastTime by dest
+| convert ctime(firstTime) ctime(lastTime)
+```
+
+**Time buckets for `stats`**
+
+```
+| eval day=strftime(_time, "%d %B")
+| eval hour=strftime(_time, "%j %H")
+| eval week=strftime(_time, "%U")
+```
+
+**Start of yesterday**
+
 ```
 | eval yesterday=relative_time(now(), "-1d@d")
 ```
 
-**Turn a field into csv format**
-```
-| fields mv_foo
-| mvcombine mv_foo delim=","
-| nomv mv_foo
-```
+**Filter a lookup by time**
 
-**Turn a field into csv format 2**
-```
-| fields mv_foo
-| eval mf_foo_csv = mvjoin(mv_foo,", ")
-```
+Uses the Enterprise Security incident review lookup as an example.
 
-**Expand multivalued field**
-```
-| fields foo
-| mvcombine foo delim=","
-| nomv foo
-```
-
-**Sankey Multistaged** <br>
-***2 staged***
-```
-| table src_ip dest_port dest_ip
-| appendpipe [stats count by src_ip dest_port | rename src_ip as source, dest_port as target]
-| appendpipe [stats count by dest_port dest_ip | rename dest_port as source, dest_ip as target]
-| search source=*
-| fields source target count
-```
-***3 staged***
-```
-| table src_ip signature category dest_ip
-| appendpipe [stats count by src_ip signature | rename src_ip as source, signature as target]
-| appendpipe [stats count by signature category | rename signature as source, category as target]
-| appendpipe [stats count by category dest_ip | rename category as source, dest_ip as target]
-| search source=*
-| fields source target count
-```
-
-**Search time in a lookup** <br>
-Incident Review is used as an example
 ```
 | inputlookup incident_review_lookup
 | addinfo
-| eval yesterday=relative_time(now(), "-1d@d")
-| where (time >= yesterday AND time <= info_max_time)
+| where time>=relative_time(now(), "-1d@d") AND time<=info_max_time
 ```
 
-**Find hosts that have not checked in in a specified amount of time**
+**Hosts not seen in 30 days**
+
+Search a window longer than 30 days, or nothing can match.
+
 ```
-| stats latest(_time) as lastTime earliest(_time) as firstTime by hostnames
-    `comment("change the "-30d" to choose a date that we haven't seen assets check in by")`
-| eval recent = if(lastTime > relative_time(now(),"-30d"),1,0), realLatest = strftime(latest,"%c")
-| eval firstTime=strftime(firstTime,"%Y-%m-%d %H:%M:%S")
-| eval lastTime=strftime(lastTime,"%Y-%m-%d %H:%M:%S")
-| where recent=0
+| stats earliest(_time) as firstTime latest(_time) as lastTime by host
+| where lastTime < relative_time(now(), "-30d")
+| convert ctime(firstTime) ctime(lastTime)
 ```
 
-**Join**
+## Clean up fields
+
+**Lowercase every field**
+
 ```
-search | join type=inner
-| join type=left max=0 
-| join type=inner overwrite=false genre_id
-[| {​​​search}​​​​​​​​​​ | rename id as genre_id ]
+| foreach * [ eval "<<FIELD>>"=lower('<<FIELD>>') ]
 ```
 
-**CPE Extraction**
+**Drop the domain from a hostname, leave IPs alone**
+
 ```
-.... spl filtering
-| dedup agent_names
-| fields installed_software{} agent_names sourcetype
-| rename installed_software{} as installed_software
-| mvexpand installed_software
-| eval installed_software1 = split(installed_software,":")
-| eval vendor = mvindex(installed_software1,2)
-| eval product = mvindex(installed_software1,3)
-| eval version = mvindex(installed_software1,4)
-| eval service_pack = mvindex(installed_software1,5)
-| rename installed_software as cpe
-| table agent_names product vendor version service_pack cpe
+| eval dest=if(match(dest, "^\d{1,3}(\.\d{1,3}){3}$"), dest, mvindex(split(dest, "."), 0))
 ```
 
-**Pass IPS CVE Strings to Vulnerability Index**
-Tenable and Corelight are chosen for example.
+**Drop the domain from a Windows user**
+
+```
+| eval user=lower(replace(user, "^.*\\\\", ""))
+```
+
+**Group IPs by subnet**
+
+```
+| rex field=src_ip "^(?<net16>\d+\.\d+)\."
+| rex field=src_ip "^(?<net24>\d+\.\d+\.\d+)\."
+| stats count by net16 net24
+```
+
+## Multivalue fields
+
+| Goal | SPL |
+| :--- | :--- |
+| Join values into one string | `eval foo_csv=mvjoin(foo, ", ")` |
+| One row per value | `mvexpand foo` |
+| Combine rows into one multivalue row | `mvcombine foo` |
+| Pick the first value | `eval first=mvindex(foo, 0)` |
+| Count values | `eval n=mvcount(foo)` |
+
+## Hunt and enrich
+
+**Reverse DNS**
+
+```
+| lookup dnslookup clientip as dest_ip OUTPUT clienthost as dest_host
+```
+
+**Resolve from an asset lookup instead of DNS**
+
+Swap `tHostInfo` for your own lookup. The `$...$` values are dashboard tokens.
+
+```
+| inputlookup tHostInfo
+| search src_ip="$IPADDRESS$" OR src_host="$HOSTNAME$"
+```
+
+**Combine two sources**
+
+Try `stats` first. It scales better than `join`, and `join` silently drops results past the subsearch limits.
+
+```
+(index=proxy) OR (index=edr)
+| stats values(url) as url values(process) as process by host
+```
+
+**Join, when you need it**
+
+```
+index=auth
+| join type=left max=0 user
+    [ search index=hr | fields user department ]
+```
+
+**Feed CVEs from IPS alerts into vulnerability data**
+
+Corelight and Tenable are the examples here.
+
 ```
 index=tenable
-    [| search earliest=-2h latest=now index=corelight uid IN (123456789)
-    | rex "(?<CVE>CVE-\d{4}-\d{4,7})"
-    | table CVE | rename CVE as cve]
+    [ search index=corelight earliest=-2h uid IN (123456789)
+      | rex "(?<cve>CVE-\d{4}-\d{4,})"
+      | dedup cve
+      | table cve ]
 ```
+
+**Split CPE 2.2 strings**
+
+```
+| rename installed_software{} as cpe
+| mvexpand cpe
+| eval part=split(cpe, ":")
+| eval vendor=mvindex(part,2), product=mvindex(part,3), version=mvindex(part,4)
+| table host vendor product version cpe
+```
+
+## Visualize
+
+**Sankey, two stages**
+
+```
+| stats count by src_ip dest_port dest_ip
+| appendpipe [ stats sum(count) as count by src_ip dest_port | rename src_ip as source, dest_port as target ]
+| appendpipe [ stats sum(count) as count by dest_port dest_ip | rename dest_port as source, dest_ip as target ]
+| search source=*
+| fields source target count
+```
+
+For a third stage, add its field to the first `stats` and one more `appendpipe` for each new pair.
+
+## Reference
+
+- [Splunk search command reference](https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference)

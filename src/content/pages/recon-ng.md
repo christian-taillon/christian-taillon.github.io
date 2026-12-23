@@ -3,11 +3,10 @@ layout: page
 title: "Recon-ng"
 permalink: /recon-ng
 ---
-<link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
 Some asked about the modules used for Recon-ng. Here is a list of modules I have set up and modules that I used in the exercises. These aren't so much endorsements or a list of the best modules as much as they are some of the modules I use that use services that are cheap or free.
 
 #### Appendix
-[Recon-ng Module List](https://hackertarget.com/recon-ng-tutorial/) | [Recong-ng API Setup Guide](https://github.com/Raikia/Recon-NG-API-Key-Creation/blob/master/README-v4.8.3.md)
+[Recon-ng Module List](https://hackertarget.com/recon-ng-tutorial/) | [Recon-ng API Setup Guide](https://github.com/Raikia/Recon-NG-API-Key-Creation/blob/master/README-v4.8.3.md)
 
 #### Example Modules Used in our Exercises:
 
@@ -140,4 +139,3 @@ Some asked about the modules used for Recon-ng. Here is a list of modules I have
 #### View the Marketplace
   D = Has dependencies. See info for details.
   K = Requires keys. See info for details.
-![[Pasted image 20230207163100.png]]

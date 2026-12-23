@@ -92,7 +92,7 @@ body {
   --tw-prose-body: var(--color-foreground);
   --tw-prose-headings: var(--color-foreground);
   --tw-prose-lead: var(--color-muted-foreground);
-  --tw-prose-links: var(--color-coffee);
+  --tw-prose-links: var(--color-foreground);
   --tw-prose-bold: var(--color-foreground);
   --tw-prose-counters: var(--color-muted-foreground);
   --tw-prose-bullets: var(--color-primary);
@@ -111,6 +111,35 @@ body {
   text-decoration-thickness: 0.08em;
 }
 .prose :where(img):not(:where([class~='not-prose'] *)) { border-radius: 0.75rem; }
+
+/* Readable links on the light background: text color plus a brand underline. */
+.prose :where(a):not(:where([class~='not-prose'], [class~='not-prose'] *)) { text-decoration-color: var(--color-primary); }
+
+/* Typography prints literal backticks around inline code; hide them. */
+.prose :where(code):not(:where([class~='not-prose'], [class~='not-prose'] *))::before,
+.prose :where(code):not(:where([class~='not-prose'], [class~='not-prose'] *))::after { content: none; }
+.prose :where(:not(pre) > code):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  border-radius: 0.3rem;
+  background: var(--color-muted);
+  padding: 0.1em 0.35em;
+  overflow-wrap: anywhere;
+}
+
+/* Notes use blockquotes, so don't wrap them in quotation marks. */
+.prose :where(blockquote p)::before,
+.prose :where(blockquote p)::after { content: none; }
+
+/* In tables, wrap long code only when it can't fit, so columns don't collapse. */
+.prose :where(td, th) :where(code) { overflow-wrap: break-word; }
+
+/* Let wide tables scroll inside the page on phones instead of stretching it. */
+@media (max-width: 700px) {
+  .prose :where(table):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+    display: block;
+    overflow-x: auto;
+  }
+  .prose :where(th, td):not(:where([class~='not-prose'], [class~='not-prose'] *)) { min-width: 7rem; }
+}
 
 /*
  * Legacy Markdown pages contain a small amount of hand-authored HTML from the

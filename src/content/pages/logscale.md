@@ -1,201 +1,152 @@
 ---
 layout: page
-title: "Falcon LogScale (FQL) Cheatsheet"
-description: "Comprehensive Falcon LogScale (FQL) cheatsheet for security engineers. Master filters, aggregations, time charts, joins, and regex for effective threat hunting and log analysis."
+title: "Falcon LogScale Cheatsheet (CQL)"
+description: "CrowdStrike Query Language snippets for Falcon LogScale and Next-Gen SIEM: filters, aggregation, joins, and hunting queries."
 permalink: /logscale
 ---
-<link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
 
-## Falcon LogScale (FQL) Quick Reference
+LogScale searches use the **CrowdStrike Query Language (CQL)**. FQL, the Falcon Query Language, is the separate filter syntax used by the Falcon APIs.
 
-This cheatsheet provides essential commands and syntax for the Falcon LogScale Query Language (FQL), designed for Security Operations and Threat Hunting.
+**Jump to:** [Filter](#filter) · [Aggregate](#aggregate) · [Time](#time) · [Fields](#work-with-fields) · [Joins and lookups](#joins-and-lookups) · [Hunting](#hunting-queries)
 
-### 🔍 Basic Filtering & Searching
+## Filter
 
-**Free Text Search**
-Search for a string across all fields (case-insensitive by default in free text).
-```
-"failed password"
-```
+| Goal | CQL |
+| :--- | :--- |
+| Free text, case-sensitive | `"failed password"` |
+| Free text, any case | `/failed password/i` |
+| Field match | `UserName = "svc-backup"` |
+| Wildcard | `CommandLine = "*powershell*"` |
+| Regex | `CommandLine = /-enc/i` |
+| Field exists | `UserName = *` |
+| Field is missing | `UserName != *` |
+| In a subnet | `cidr(RemoteAddressIP4, subnet=["10.0.0.0/8", "192.168.0.0/16"])` |
+| Not in a subnet | `!cidr(RemoteAddressIP4, subnet="10.0.0.0/8")` |
 
-**Field Comparison**
-```
-#event_simpleName = "ProcessRollup2"
-| LocalIP = "192.168.1.5"
-| User != "SYSTEM"
-```
+Filters next to each other are joined with `and`. Put tag filters such as `#event_simpleName` first.
 
-**Wildcards & Regex**
-```
-CommandLine = "*powershell*"
-| CommandLine = /(-enc|-encodedcommand)/i
-```
+## Aggregate
 
-**CIDR Matching**
-Check if an IP is in a subnet.
-```
-cidr(LocalIP, subnet=["10.0.0.0/8", "192.168.0.0/16"])
-| !cidr(RemoteIP, subnet="203.0.113.0/24")
-```
+| Goal | CQL |
+| :--- | :--- |
+| Count events | `count()` |
+| Count unique values (estimate) | `count(UserName, distinct=true)` |
+| Group and count | `groupBy([UserName, ComputerName])` |
+| Most common values | `top(UserName, limit=10)` |
+| Rarest first | `groupBy(FileName) \| sort(_count, order=asc, limit=20)` |
 
-**Check for Existence**
+After an aggregate, only its output is left. To calculate several things at once, pass them as a list:
+
 ```
-User = *   // Field exists
-| User != * // Field does not exist
+groupBy(ComputerName, function=[count(), avg(Duration), max(Duration)])
 ```
 
----
+`sort()` returns 200 rows unless you set `limit`.
 
-### 📊 Aggregations & Statistics
+## Time
 
-**Count Events**
 ```
-count()
-```
-
-**Group By Field**
-Count events by a specific field.
-```
-groupBy(User)
-| groupBy([User, ComputerName])
+timeChart(span=1h)
 ```
 
-**Top Values**
-Find the most frequent values.
 ```
-top(User, limit=10)
+timeChart(series=UserName, span=15m, function=count())
 ```
 
-**Stats Functions**
-Calculate min, max, average, etc.
 ```
-sum(BytesSent)
-| avg(Duration)
-| min(ResponseTime)
-| max(ResponseTime)
+bucket(span=1h, function=count())
 ```
 
-**Unique Count (Cardinality)**
-Approximation of unique values.
+`timeChart()` draws a chart. `bucket()` gives you the rows.
+
+## Work with fields
+
+**Extract with a named group**
+
 ```
-count(distinct(User))
+regex("Error (?<code>\d+)", field=Message)
 ```
 
----
+**Parse JSON, with a prefix on the new fields**
 
-### 📈 Time Operations
-
-**Timechart**
-Visualize data over time. Defaults to `count()`.
 ```
-timeChart()
-| timeChart(function=count(), series=User)
-| timeChart(function=avg(ResponseTime), series=Host)
+parseJson(Details, prefix="json.")
 ```
 
-**Bucket (Binning)**
-Group events into time buckets without charting.
+**Build a field**
+
 ```
-bucket(span=1h)
+format("%s\\%s", field=[Domain, UserName], as=FullUser)
 ```
 
----
+**Lowercase into a new field**
 
-### 🛠️ String & JSON Operations
-
-**Regex Extraction**
-Extract data into a new field using a named capture group `?<>`.
 ```
-regex("(?<ErrorParam>Error\s\d+)", field=Message)
+user := lower(UserName)
 ```
 
-**JSON Extraction**
-Parse JSON content from a raw string.
+## Joins and lookups
+
+**Look up values in a CSV file**
+
 ```
-parseJson(RawLog)
-| parseJson(Details, prefix="json_")
+match(file="bad_ips.csv", field=RemoteAddressIP4, column=ip, include=[threat])
 ```
 
-**String Formatting**
-Create new fields based on existing ones.
+**Join events with `defineTable()`**
+
+Which PowerShell processes made network connections?
+
 ```
-format("%s\\%s", field=[Domain, User], as=FullUser)
+defineTable(
+  query={#event_simpleName=ProcessRollup2 ImageFileName=/\\powershell\.exe$/i},
+  include=[aid, TargetProcessId, CommandLine],
+  name="ps"
+)
+| #event_simpleName=NetworkConnectIP4
+| match(table="ps", field=[aid, ContextProcessId], column=[aid, TargetProcessId])
+| table([ComputerName, CommandLine, RemoteAddressIP4, RemotePort])
 ```
 
-**Case Conversion**
+A process is `TargetProcessId` in its own `ProcessRollup2` event, and `ContextProcessId` in the events it causes. `join()` also works, but CrowdStrike advises against using it in live queries.
+
+## Hunting queries
+
+**Encoded PowerShell**
+
 ```
-lower(User)
-| upper(ComputerName)
+#event_simpleName=ProcessRollup2
+| ImageFileName=/\\(powershell|pwsh)\.exe$/i
+| CommandLine=/\s-e(nc|ncodedcommand)?\s/i
+| table([@timestamp, ComputerName, UserName, CommandLine])
 ```
 
----
+**Rare parent and child pairs**
 
-### 🔗 Joins & Lookups
-
-**Join**
-Combine data from two searches.
 ```
-// Main search
-#event_simpleName="ProcessRollup2"
-| join({#event_simpleName="NetworkConnect"}, field=ContextProcessId, include=[RemoteIP, RemotePort])
-```
-
-**Match (Lookup)**
-Enrich data using a CSV file or lookup table.
-```
-match(file="malicious_ips.csv", field=RemoteIP, include=[ThreatGroup, Confidence])
-```
-
----
-
-### 🛡️ Threat Hunting Use Cases
-
-**Detect PowerShell Encoding**
-Find Base64 encoded commands.
-```
-#event_simpleName="ProcessRollup2"
-| FileName = "powershell.exe"
-| CommandLine = /(-enc|-encodedcommand)\s+/i
-```
-
-**Rare Parent-Child Process Relationships**
-Identify unusual process spawning.
-```
-#event_simpleName="ProcessRollup2"
+#event_simpleName=ProcessRollup2
 | groupBy([ParentBaseFileName, FileName])
-| sort(count, limit=20, order=asc)
+| sort(_count, order=asc, limit=20)
 ```
 
-**High Volume of Failed Logins**
-Detect potential brute force attempts.
+**Failed logons over time**
+
 ```
-#event_simpleName="UserLogon"
-| LogonType = "Network"
-| Status = "Failure"
-| timechart(series=UserName, span=5m)
+#event_simpleName=UserLogonFailed2
+| timeChart(series=UserName, span=5m)
 ```
 
-**Network Connections to Rare Countries**
-Requires IP location database integration.
-```
-#event_simpleName="NetworkConnect"
-| ipLocation(RemoteIP)
-| groupBy(Country)
-| sort(count, limit=10, order=asc)
-```
+**Connections by country**
 
-**Long-Tail Analysis (Least Frequency)**
-Find the rarest user agents or command lines.
 ```
-groupBy(UserAgent)
-| sort(count, limit=10, order=asc)
+#event_simpleName=NetworkConnectIP4
+| ipLocation(RemoteAddressIP4)
+| groupBy(RemoteAddressIP4.country)
+| sort(_count, order=asc, limit=20)
 ```
 
----
+## Reference
 
-### 💡 Tips & Tricks
-
-- **Case Sensitivity**: FQL functions (like `regex`) can be case-sensitive. Use the `i` flag in regex for case-insensitive matching (`/pattern/i`).
-- **Comments**: Use `//` for single-line comments in your queries to explain logic.
-- **Piping**: The pipe `|` is used to pass results from one function to the next, similar to Unix or Splunk (SPL).
-- **Arrays**: Many functions accept arrays `[]`. Example: `groupBy([Field1, Field2])`.
+- [CQL syntax](https://library.humio.com/crowdstrike-query-language/syntax.html)
+- [CQL functions](https://library.humio.com/crowdstrike-query-language/functions.html)
+- [CrowdStrike community queries](https://github.com/CrowdStrike/logscale-community-content)

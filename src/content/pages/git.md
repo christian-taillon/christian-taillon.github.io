@@ -1,165 +1,104 @@
 ---
 layout: page
 title: "Git Cheatsheet"
+description: "Everyday Git commands, grouped by what you're trying to do."
 permalink: /git-cheatsheet
 ---
 
-## What is Git?
-Git is a widely-used version control system. In the context of Information Technology, Git allows multiple developers to work on the same project without stepping on each other's toes. It can keep track of changes to your files (known as commits), so you can always recall specific versions of your project at any point in the future.
+Git keeps the history of your files, so you can work with others, or with your past self, without losing anything. It's just as useful for configs as it is for code.
 
-Developers can use it for collaborative programming and for those in IT to manage configs collaboratively or to preserve your sanity when working with configurations across multiple devices.
+I'd add a joke here, but I'm afraid you might not `git` it. ☕
 
-If you're looking for something specific, `Ctrl + F` and search for it. If you're just here to learn, grab a coffee, sit back, and let's learn together.
+**Jump to:** [Set up](#set-up) · [Daily work](#daily-work) · [Branches](#branches) · [Remotes](#remotes) · [Undo](#undo) · [Look around](#look-around) · [Sign commits](#sign-your-commits)
 
-I'd normally add a joke in this opening, but I am afraid you might not `git` it.
-
-## Git Commands
-
-### Setup
-
-**Configure your Git username (to be used for every commit)**
+## Set up
 
 ```bash
 git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+
+git init coffee-app                                    # new repository
+git clone https://github.com/username/coffee-app.git   # existing one
 ```
 
-**Configure your Git email (to be used for every commit)**
+## Daily work
+
+| Goal | Command |
+| :--- | :--- |
+| See what changed | `git status` |
+| Review unstaged changes | `git diff` |
+| Review staged changes | `git diff --staged` |
+| Stage one file | `git add beans.txt` |
+| Stage part of a file | `git add -p` |
+| Stage everything | `git add .` |
+| Commit what's staged | `git commit -m "Add new roast"` |
+| Stage tracked files and commit | `git commit -am "Update roast"` |
+
+## Branches
+
+| Goal | Command |
+| :--- | :--- |
+| List branches | `git branch` |
+| Create and switch | `git switch -c new-latte` |
+| Switch | `git switch main` |
+| Merge into the current branch | `git merge new-latte` |
+| Replay your work on top of `main` | `git rebase main` |
+| Delete a merged branch | `git branch -d new-latte` |
+
+## Remotes
+
+| Goal | Command |
+| :--- | :--- |
+| List remotes | `git remote -v` |
+| Add a remote | `git remote add origin <url>` |
+| Download without merging | `git fetch origin` |
+| Download and merge | `git pull` |
+| First push of a branch | `git push -u origin new-latte` |
+| Later pushes | `git push` |
+
+## Undo
+
+| Goal | Command |
+| :--- | :--- |
+| Unstage a file, keep the edits | `git restore --staged beans.txt` |
+| Fix the last commit | `git commit --amend` |
+| Undo a commit with a new one | `git revert <commit>` |
+| Undo the last commit, keep the changes | `git reset --soft HEAD~1` |
+| Set work aside, then bring it back | `git stash`, `git stash pop` |
+
+**These throw work away:**
+
+| Goal | Command |
+| :--- | :--- |
+| Discard edits to one file | `git restore beans.txt` |
+| Discard all uncommitted changes to tracked files | `git reset --hard HEAD` |
+| Go back to a commit and drop everything after it | `git reset --hard <commit>` |
+
+Lost a commit? `git reflog` usually still has it. Avoid amending or rebasing commits that others have already pulled.
+
+## Look around
+
+| Goal | Command |
+| :--- | :--- |
+| Short history | `git log --oneline --graph` |
+| What a commit changed | `git show <commit>` |
+| Who last changed each line | `git blame beans.txt` |
+| Search the code | `git grep "espresso"` |
+
+## Sign your commits
+
+You can sign with the SSH key you already use:
 
 ```bash
-git config --global user.email "your-email@domain.com"
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/id_ed25519.pub
+git config --global commit.gpgsign true
 ```
 
-### Create & Clone Repositories
+Then add the same key to GitHub again as a **signing key**.
 
-**Initialize a new repository**
-```bash
-git init "coffee-app"
-```
+## Reference
 
-**Clone an existing repository**
-```bash
-git clone https://github.com/username/coffee-app.git
-```
-
-### Local Changes
-
-**Check the status of your repository**
-```bash
-git status
-```
-
-**Add all current changes to the next commit**
-```bash
-git add .
-```
-
-**Commit all local changes in tracked files**
-```bash
-git commit -m "Added new coffee types"
-```
-
-**Change the last commit**
-_Don’t amend published commits!_
-```bash
-git commit --amend
-```
-
-### Branches
-
-**List all existing branches**
-```bash
-git branch
-```
-
-**Switch to a specific branch and update the working directory**
-```bash
-git checkout "espresso-branch"
-```
-
-**Create a new branch based on your current HEAD**
-```bash
-git branch "new-latte-feature"
-```
-
-**Create a new tracking branch based on a remote branch**
-```bash
-git checkout --track <remote>/<branch>
-```
-
-**Delete a local branch**
-```bash
-git branch -d "unwanted-coffee-feature"
-```
-
-### Update & Publish
-
-**List all currently configured remotes**
-```bash
-git remote -v
-```
-
-**Show information about a remote**
-```bash
-git remote show "origin"
-```
-
-**Add new remote repository, named "origin"**
-```bash
-git remote add "origin" https://github.com/username/coffee-app.git
-```
-
-**Download all changes from "origin", but don't integrate into HEAD**
-```bash
-git fetch "origin"
-```
-
-**Download changes and directly merge/integrate into HEAD**
-```bash
-git pull "origin" master
-```
-
-**Publish local changes on a remote**
-```bash
-git push "origin" master
-```
-
-### Merge & Rebase
-
-**Merge "branch" into your current HEAD**
-```bash
-git merge "coffee-feature-branch"
-```
-
-**Rebase your current HEAD onto "branch"**
-_Don't rebase published commit!_
-```bash
-git rebase "master"
-```
-
-### Undo
-
-**Discard all local changes in your working directory**
-```bash
-git reset --hard HEAD
-```
-
-**Discard local changes in a specific file**
-```bash
-git checkout HEAD coffee-list.txt
-```
-
-**Revert a commit (by producing a new commit with contrary changes)**
-```bash
-git revert "commitId"
-```
-
-**Reset your HEAD pointer to a previous commit and discard all changes since then**
-```bash
-git reset --hard "commitId"
-```
-
-This should cover most of the basic and intermediate usage of Git. As always, be mindful of your current branch and the state of your local changes before using commands that modify your history, like `commit`, `merge`, `rebase`, and `reset`.
-
-Soon, I'll publish a guide about signing your commits in Git, which we should all be doing!!
-
-I hope you enjoy and benefit from this resoruce.
+- [Git documentation](https://git-scm.com/docs)
+- [Signing commits on GitHub](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits)

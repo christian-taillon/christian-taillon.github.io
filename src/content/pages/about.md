@@ -1,18 +1,16 @@
 ---
 layout: page
-title: README 
+title: README
 description: "Learn about Christian Taillon, cybersecurity professional specializing in threat hunting, Splunk, AI security, and information security. Career background and expertise."
 permalink: /about/
 ---
 
-<link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
 
-<div style="display: flex; flex-direction: row; align-items: flex-start; margin-bottom: 20px;">
+<div style="display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 20px;">
   <img src="/image/professional_circle.png" alt="christian" style="width: 200px; margin-right: 20px;">
   <div>
-    <h1></h1>
-    <h1>Hello world! ☕</h1>
-    <h2>My name is Christian</h2>
+    <h2 style="margin-top: 0;">Hello world! ☕</h2>
+    <p>My name is Christian</p>
   </div>
 </div>
 
@@ -214,7 +212,10 @@ In Cybersecurity, we don't have the luxury of time. Our work demands persistence
   <p><strong>View more speaking events and topics:</strong> <a href="https://sessionize.com/christian-taillon" target="_blank" style="color: #007bff; text-decoration: none;"><strong>Christian Taillon on Sessionize</strong></a></p>
 </div>
 
-<div style="text-align: center; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 40px;">
+<details>
+<summary><strong>Topics I have presented on</strong></summary>
+
+<div style="text-align: center; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px 0 40px;">
 <a target="_blank"><img alt="DIY-AI-Team" src="https://img.shields.io/badge/-🤖%20DIY%20AI:%20Build%20Your%20Own%20Digital%20InfoSec%20Team-blueviolet?logo=&logoColor=white&style=for-the-badge" style="border-radius: 8px;"/></a>
 <a target="_blank"><img alt="BYOLLM" src="https://img.shields.io/badge/-💾%20BYOLLM:%20Local%20AI%20for%20Security%20Teams-green?logo=&logoColor=white&style=for-the-badge" style="border-radius: 8px;"/></a>
 <a target="_blank"><img alt="Threat-Predator" src="https://img.shields.io/badge/-🐺%20Threat%20Hunting:%20Becoming%20the%20Predator-orange?logo=&logoColor=white&style=for-the-badge" style="border-radius: 8px;"/></a>
@@ -241,22 +242,14 @@ In Cybersecurity, we don't have the luxury of time. Our work demands persistence
 <a target="_blank"><img alt="RPi-MineCraft" src="https://img.shields.io/badge/-🥧%20Raspberry%20Pi%20Minecraft-pink?logo=&logoColor=white&style=for-the-badge" style="border-radius: 8px;"/></a>
 <a target="_blank"><img alt="MemoryForensics" src="https://img.shields.io/badge/-🔍%20Memory%20Forensics-gray?logo=&logoColor=white&style=for-the-badge" style="border-radius: 8px;"/></a>
 <a target="_blank"><img alt="Malware Dev: Scripting/Automation Tools" src="https://img.shields.io/badge/-🦠%20Malware%20Development-darkred?logo=&logoColor=white&style=for-the-badge" style="border-radius: 8px;"/></a>
-
 <a target="_blank"><img alt="EDREvasion" src="https://img.shields.io/badge/-🎭%20EDR%20Evasion%20Techniques-purple?logo=&logoColor=white&style=for-the-badge" style="border-radius: 8px;"/></a>
-
 <a target="_blank"><img alt="ZeekHunting" src="https://img.shields.io/badge/-🔍%20Zeek%20Network%20Hunting-blue?logo=&logoColor=white&style=for-the-badge" style="border-radius: 8px;"/></a>
-
 <a target="_blank"><img alt="TimeAnalysis" src="https://img.shields.io/badge/-📊%20Statistical%20Time%20Analysis-green?logo=&logoColor=white&style=for-the-badge" style="border-radius: 8px;"/></a>
-
 <a target="_blank"><img alt="GenAITask" src="https://img.shields.io/badge/-🤖%20GenAI%20Task%20Abstraction-blueviolet?logo=&logoColor=white&style=for-the-badge" style="border-radius: 8px;"/></a>
-
 <a target="_blank"><img alt="RedTeaming" src="https://img.shields.io/badge/-🎯%20Modern%20Red%20Team%20Ops-crimson?logo=&logoColor=white&style=for-the-badge" style="border-radius: 8px;"/></a>
-
 <a target="_blank"><img alt="ThreatEmulation" src="https://img.shields.io/badge/-🎭%20Threat%20Actor%20Emulation-navy?logo=&logoColor=white&style=for-the-badge" style="border-radius: 8px;"/></a>
-
 <a target="_blank"><img alt="AISecOps" src="https://img.shields.io/badge/-🤖%20AI%20Powered%20SecOps-teal?logo=&logoColor=white&style=for-the-badge" style="border-radius: 8px;"/></a>
-
 <a target="_blank"><img alt="OSINT" src="https://img.shields.io/badge/-🔎%20OSINT%20Techniques-indigo?logo=&logoColor=white&style=for-the-badge" style="border-radius: 8px;"/></a>
-
 <a target="_blank"><img alt="CloudSecurity" src="https://img.shields.io/badge/-☁️%20Cloud%20Native%20Security-skyblue?logo=&logoColor=white&style=for-the-badge" style="border-radius: 8px;"/></a>
 </div>
+</details>

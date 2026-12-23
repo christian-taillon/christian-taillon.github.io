@@ -1,50 +1,93 @@
 ---
 layout: page
 title: "Sigma Rule Guide"
+description: "A working Sigma rule, what each field means, and how to convert it for your SIEM."
 permalink: /sigma-rule-guide
 ---
 
-## Summary
-Sigma is a generic and open signature format that allows you to describe relevant log events in a straightforward manner. The rules are easy to write and can be applied to various log management solutions or SIEM systems.
+Sigma is an open, generic format for detections. Write the rule once in YAML, then convert it to your SIEM's query language.
 
-Here is a template that has comments to explain how each attribute is used. Full documentation can be found [here](https://github.com/SigmaHQ/sigma/wiki/Rule-Creation-Guide).
+## A complete rule
 
-```YAML
-title: "your sigma rule title" # It should be descriptive and succinct.
-
-status: experimental, stable, or testing # The current status of the rule. It could be experimental, stable or under testing.
-
-description: "description of your sigma rule" # Provide a brief summary of the purpose and functionality of the rule.
-
-author: "your name" # The name of the person who wrote the rule.
-
+```yaml
+title: Encoded PowerShell Command Line
+id: 5b1f7c1e-2f0a-4c55-9f57-0d6f3f6f7a10
+status: experimental
+description: Detects PowerShell started with an encoded command.
 references:
-    - "reference 1" # Any external resources or references related to the rule.
-    - "reference 2"
-
+    - https://attack.mitre.org/techniques/T1059/001/
+author: Your Name
+date: 2026-12-23
 tags:
-    - "tag1" # These tags categorize your rule, e.g. 'malware', 'exploit', etc.
-    - "tag2"
-
+    - attack.execution
+    - attack.t1059.001
 logsource:
-    #service: "service name" # The specific service where the logs are coming from, e.g., 'sysmon', 'winlogbeat', etc.
-    category: "category name" # The category of the log, e.g., 'process_creation', 'network_connection', etc.
-    product: windows # The product where the logs are coming from. This could be 'windows', 'linux', etc.
-
+    category: process_creation
+    product: windows
 detection:
-    selection:
-        ParentImage|endswith:
-            - "image name or path" # Any process or file paths related to the rule.
+    selection_image:
         Image|endswith:
-            - "image name or path"
+            - '\powershell.exe'
+            - '\pwsh.exe'
+    selection_args:
         CommandLine|contains:
-            - "command line" # Any command line arguments related to the rule.
-    condition: selection # The logical condition to trigger the rule. This could be 'selection', 'selection1 and selection2', 'selection1 or selection2', etc.
-
+            - ' -enc '
+            - ' -EncodedCommand '
+    filter_known:
+        ParentImage|endswith: '\approved-tool.exe'
+    condition: all of selection_* and not filter_known
 falsepositives:
-    - "Potential false positive reason" # Any potential reasons for false positive triggers of the rule.
-
-level: medium # The severity of the rule. This could be 'low', 'medium', 'high', or 'critical'.
+    - Management tools that pass encoded scripts
+level: medium
 ```
 
-This is just a simple guide. Remember, Sigma rules can be quite complex and involve intricate logic. They can include different log sources, multiple conditions, etc. However, the above guide should be enough to get you started.
+Generate a new UUID for every rule you write.
+
+## Fields
+
+| Field | Use |
+| :--- | :--- |
+| `title` | Short and specific |
+| `id` | A unique UUID that never changes |
+| `status` | `experimental`, `test`, `stable`, `deprecated`, or `unsupported` |
+| `logsource` | What data the rule needs: `category`, `product`, `service` |
+| `detection` | Named selections plus a `condition` |
+| `level` | `informational`, `low`, `medium`, `high`, or `critical` |
+| `tags` | Namespaced, such as `attack.t1059.001` |
+
+## How matching works
+
+- Fields in one selection are joined with **AND**.
+- Values in a list are joined with **OR**.
+- Add `|all` when every value in the list must match.
+- Matching ignores case unless you add `|cased`.
+
+| Modifier | Matches |
+| :--- | :--- |
+| `contains` | Anywhere in the value |
+| `startswith`, `endswith` | One end of the value |
+| `re` | A regular expression |
+| `cidr` | An IP range |
+
+| Condition | Meaning |
+| :--- | :--- |
+| `selection and not filter` | Match, minus known noise |
+| `1 of selection_*` | Any of these selections |
+| `all of selection_*` | All of these selections |
+
+## Convert it
+
+```bash
+pipx install sigma-cli
+sigma plugin install splunk
+sigma plugin install sysmon
+sigma convert -t splunk -p sysmon rule.yml
+```
+
+`-t` is the target and `-p` is the pipeline that maps field names. Run `sigma list targets` and `sigma list pipelines` to see yours. Always test the converted query against your own data.
+
+## Reference
+
+- [Sigma documentation](https://sigmahq.io/docs/)
+- [Rule specification](https://github.com/SigmaHQ/sigma-specification)
+- [Community rules](https://github.com/SigmaHQ/sigma)

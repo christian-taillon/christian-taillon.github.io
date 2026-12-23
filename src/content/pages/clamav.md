@@ -1,215 +1,90 @@
 ---
 layout: page
-title: "Clam AV Guide"
+title: "ClamAV Guide"
+description: "Install ClamAV, scan files, use custom signatures, and turn on real-time scanning."
 permalink: /clamav-guide
 ---
 
-### ClamAV Guide
+ClamAV is a free, open-source antivirus engine. It's handy for checking a suspicious file, sweeping a folder, or running community and custom signatures.
 
----
+It works best alongside an EDR, not in place of one.
 
-### Introduction
+## The tools
 
-ClamAV, a robust open-source antimalware engine, is an useful tool for professionals requiring a basic level of malware analysis. It is designed with a versatile feature set and offers a convienient approach to dissecting, identifying, and understanding malicious files. The tool's ability to consistently update its database with the latest malware signatures as well as use custom community ones helps analysts handle emerging threats. Its command-line utility and compatibility with a wide range of file formats make it a solid choice for those seeking an efficient and detailed analysis framework.
+| Tool | What it does |
+| :--- | :--- |
+| `clamscan` | One-off scanner. Loads the signature database every time, so it's slow to start |
+| `clamd` | Daemon that keeps the database in memory |
+| `clamdscan` | Sends files to `clamd`. Best for frequent or large scans |
+| `clamonacc` | Real-time (on-access) scanning on Linux. Needs `clamd` |
+| `freshclam` | Updates the signatures |
 
-ClamAV can be a helpful resource for leveraging the analysis of others in the form of rules and signatures to help us understand what we are looking at.
-
----
-
-#### ClamAV Overview
-
-ClamAV is an open-source antimalware solution tailored for a plethora of security needs, including endpoint protection, web content scans, and email content filtering.
-
-We can use multiple clam AV tools together to server multiple defender usecases.
-
-Certainly, here's a technical breakdown of the ClamAV tools:
-
-- **ClamAV**:
-  - Open-source antimalware engine.
-  - Offers real-time protection for Linux systems.
-  - Regular automatic database updates with the latest malware signatures.
-  - Supports standard mail formats, archives (ZIP, RAR), and document formats (MS Office, HTML, RTF, PDF).
-  - Recognizes a wide range of file types, from ELF executables to packed files.
-  - Command-line utility for granular control and scripting capabilities.
-
-- **clamscan**:
-  - Standalone command-line scanner.
-  - Loads the virus database for each invocation.
-  - Offers recursive scanning, filtering, custom signature scanning, and more.
-  - Capable of removing detected malware samples.
-
-- **clamdscan**:
-  - Client for the `clamd` daemon.
-  - Communicates with `clamd` for faster scanning as the database is loaded in memory.
-  - Supports continuous or large-scale analyses.
-
-- **Freshclam**:
-  - Database updater tool.
-  - Supports both scripted updates and digital signatures.
-  - Can run in daemon mode for regular updates.
-  - Customizable configuration and signature location.
-
-- **ClamTK**:
-  - Graphical user interface (GUI) for ClamAV.
-  - Simplifies the process of scanning files or directories.
-  - Offers scheduling for scans and updates.
-  - Provides a visual representation of scan results and history.
-
-- **clamav-daemon**:
-  - Provides real-time scanning capabilities.
-  - Keeps the virus database persistently loaded in memory.
-  - Facilitates faster and more efficient scans, especially for frequent or repeated tasks.
-
-Each tool within the ClamAV suite serves a unique purpose, collectively offering a nearly comprehensive solution for basic malware analysis and detection.
-
----
-
-#### Installation Guide for Debian/Kali Linux
-
-1. **Update Package Repository**:
-   ```bash
-   sudo apt update
-   ```
-
-2. **Install ClamAV**:
-   ```bash
-   sudo apt install clamav clamav-daemon
-   ```
-
-3. **Initiate ClamAV Service**:
-   ```bash
-   sudo systemctl start clamav-daemon
-   sudo systemctl enable clamav-daemon
-   ```
-
-4. **Refresh ClamAV Database**:
-   ```bash
-   sudo freshclam
-   ```
-
----
-
-### Real-time & Scheduled Scanning with ClamAV
-
-#### Real-time Scanning:
-
-Utilize the `clamav-daemon` to implement real-time scanning.
+## Install on Debian, Ubuntu, or Kali
 
 ```bash
-sudo systemctl status clamav-daemon
+sudo apt update
+sudo apt install clamav clamav-daemon
+sudo systemctl enable --now clamav-freshclam   # signatures first
+sudo systemctl enable --now clamav-daemon      # won't start without them
 ```
 
-#### Scheduled Scanning:
+## Scan
 
-To automate scans, leverage the `cron` job scheduler:
+| Goal | Command |
+| :--- | :--- |
+| Scan a folder | `clamscan -r ~/Downloads` |
+| Show only infected files | `clamscan -r -i ~/Downloads` |
+| Use your own signatures | `clamscan -r -d ~/rules/ ~/samples` |
+| Move detections to quarantine | `clamscan -r --move=/var/quarantine ~/Downloads` |
+| Fast scan through the daemon | `clamdscan --multiscan --fdpass ~/Downloads` |
 
-1. **Access Crontab**:
-   ```bash
-   crontab -e
-   ```
+- `-d` also accepts YARA rules (`.yar` or `.yara`).
+- `--fdpass` lets the daemon scan files that its own user can't read.
+- The quarantine folder has to exist first.
+- Avoid `--remove`. It deletes on detection, and false positives happen.
 
-2. **Schedule the Scan**:
+## Update signatures by hand
 
-   For instance, to automate a daily scan of the `/home` directory at 2 AM:
-   ```
-   0 2 * * * clamscan -r /home >> /path/to/logfile.log
-   ```
+The service already does this. To run it yourself, stop the service first, or `freshclam` can't get its log file:
 
-Ensure to modify `/path/to/logfile.log` to your desired log location.
+```bash
+sudo systemctl stop clamav-freshclam
+sudo freshclam
+sudo systemctl start clamav-freshclam
+```
 
----
+## Real-time scanning
 
-#### Clamscan vs. Clamdscan: What's the difference?
+The daemon alone doesn't scan files as they're opened. That's the job of `clamonacc`. Add this to `/etc/clamav/clamd.conf`:
 
-- **clamscan**: This is ClamAV's primary command-line scanner. It operates autonomously, scanning files or directories for malware. However, its operation involves reloading the virus database each time, which can introduce latency for extensive scans.
+```
+OnAccessIncludePath /home
+OnAccessPrevention yes
+OnAccessExcludeUname clamav
+```
 
-- **clamdscan**: Acting as a client for the `clamd` daemon, this doesn't reload the virus database. Instead, it liaises with `clamd`, utilizing its persistently loaded database. This mode is generally more efficient for regular or large-scale scans.
+Then restart the daemon and start the scanner:
 
----
+```bash
+sudo systemctl restart clamav-daemon
+sudo clamonacc
+```
 
-#### Freshclam: The Database Refresher
+Test it with the harmless [EICAR file](https://www.eicar.org/download-anti-malware-testfile/) before you rely on it.
 
-- **Standard Usage**: Revitalize the virus database.
-   ```bash
-   freshclam
-   ```
+## Scheduled scan
 
-- **Daemon Mode**: Enables routine checks for database updates.
-   ```bash
-   freshclam --daemon
-   ```
+Every day at 2 AM, from `crontab -e`:
 
-- **Configuration Customization**:
-   ```bash
-   freshclam --config-file=/path/to/config.conf
-   ```
+```
+0 2 * * * clamscan -r -i /home --log=$HOME/clamscan.log
+```
 
-- **Database Download Location**:
-   ```bash
-   freshclam --datadir=~/Downloads/rules/
-   ```
+## What about ClamTK?
 
----
+ClamTK was the usual graphical front end. It's [no longer maintained](https://github.com/dave-theunsub/clamtk), so I'd stick with the command line.
 
-#### Clamscan: Your Malware Sleuth
+## Reference
 
-- **Basic Scan**: Sweep a directory for potential threats.
-   ```bash
-   clamscan ~/Downloads/malware/
-   ```
-
-- **Recursive Scan**: Dive deep into directories.
-   ```bash
-   clamscan -r ~/Downloads/malware/
-   ```
-
-- **Filter to Infected**:
-   ```bash
-   clamscan -i -r ~/Downloads/malware/
-   ```
-
-- **Database Direction**:
-   ```bash
-   clamscan -d ~/Downloads/rules/ -r ~/Downloads/malware/
-   ```
-
-- **Purge Infected Files** (Exercise caution):
-   ```bash
-   clamscan --remove -r ~/Downloads/malware/
-   ```
-
----
-
-#### Clamdscan:
-
-- **Default Scan**: Employ `clamd` to inspect a directory.
-   ```bash
-   clamdscan ~/Downloads/malware/
-   ```
-
-- **Highlight Infected Only**:
-   ```bash
-   clamdscan -i ~/Downloads/malware/
-   ```
-
-- **Streaming Mode** (Ideal for debugging purposes):
-   ```bash
-   clamdscan --stream ~/Downloads/malware/
-   ```
-
----
-
-#### ClamTK: ClamAV's Graphical Option
-
-For those who appreciate a more visual approach, ClamTK provides a graphical interface for ClamAV. This GUI simplifies tasks, allowing users to:
-
-- Execute scans on individual files or entire directories.
-- Set scan and update schedules.
-- Review quarantine areas and scan histories.
-
-![clamtk.png](/image/clamtk.png)
-Install it through your distribution's package manager and initiate the application.
-
----
-
-This guide aims to equip entry-level information security professionals with the knowledge to proficiently utilize ClamAV.
+- [ClamAV documentation](https://docs.clamav.net/)
+- [On-access scanning](https://docs.clamav.net/manual/OnAccess.html)

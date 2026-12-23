@@ -1,33 +1,41 @@
 ---
 layout: page
 title: "Splunk Docker"
+description: "Run a standalone Splunk Enterprise lab with Docker or Podman Compose."
 permalink: /splunkdocker
 ---
-<link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
-# splunk-docker
 
+A small Compose setup for a standalone Splunk Enterprise lab on your workstation or LAN. The code is at [christian-taillon/splunk-docker](https://github.com/christian-taillon/splunk-docker).
 
-## [Project Wiki](../../wiki)
-For instructions on how to deploy in Podman, Docker, or Protainer
+## Quick start
 
--------------------
+Set your admin password and accept the Splunk terms in `.env`, as the README describes. Then:
 
-## Tests
-### Podman
-Use of docker's docker-compose for podman is only supported in podman version 3.0.0-dev and above. It is the preferred method for containerizing Splunk. Use run-podman.sh script for deployment with podman.
+```bash
+docker compose up -d splunk
+docker compose logs -f splunk
+```
 
-**Passed CentOS** ✔️ </br>
-CentOS Stream release 8</br>
-Podman Release v3.1.0</br>
+Open `http://<host-ip>:8000` and sign in as `admin`. With Podman, use `./run-podman.sh`.
 
-### Docker
-Docker may still be the desired method to run containers. If use of Docker natively is desired run the run-docker.sh script.
+## Ports
 
-**Passed CentOS** ✔️</br>
-CentOS Stream release 8</br>
-Docker version 20.10.3-ce</br>
-Docker-Compose version 1.28.2</br>
+| Port | Use |
+| :--- | :--- |
+| 8000 | Web UI |
+| 8088 | HTTP Event Collector |
+| 8089 | Management API |
+| 9997 | Forwarder data |
 
-**Passed Debian 9** ✔️</br>
-Docker version 18.06.0-ce</br>
-Docker-Compose 1.8.0</br>
+These listen on every interface, so keep the lab on a network you trust.
+
+## Extras
+
+| Script | What it does |
+| :--- | :--- |
+| `./install-bots.sh` | Adds the BOTS v3 practice dataset |
+| `./install-app.sh app.spl` | Installs a local Splunk app |
+
+**Start over:** `docker compose down -v --remove-orphans` deletes the lab and all its data.
+
+Want something to search? Try the [BOTSv2 walkthrough](/splunkbotsv2) or the [SPL cheatsheet](/spl).

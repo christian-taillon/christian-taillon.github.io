@@ -5,8 +5,6 @@ description: Quick reference for the Linux kiosk escape and airport flag lab.
 permalink: /defcon-flags-instructor/
 ---
 
-# DEF CON Linux Kiosk Lab
-
 Instructor reference for three or more Ubuntu kiosks running the [Initial Escape Tactics playbook][playbook] and the airport flags installed by [`defcon-flags.sh`](/defcon-flags.sh).
 
 The kiosks are intentionally breakable. The `kiosk` user has sudo access so the lab can be changed, reset, and redeployed.
