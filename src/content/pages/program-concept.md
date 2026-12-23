@@ -1,104 +1,59 @@
 ---
 layout: page
-title: "program-concept"
+title: "Programming Basics"
+description: "Core programming ideas in one short Python script about buying coffee."
 permalink: /program-concept
 ---
-### Programming Concepts Explained with Code Examples
 
-#### Variable Assignments
-Variables are named locations used to store data in memory. An assignment statement assigns a value to a variable. In the script, `coffee_price` and `budget` are examples of variable assignments.
-
-```python
-# Variable Assignments
-coffee_price = 5  # Assigning the price of one coffee
-budget = 0  # Initializing budget to 0
-```
-
-#### Functions, Procedures, Calls
-Functions encapsulate a block of code that performs a specific task and can be called from other parts of the program. The `get_number_of_coffees` function calculates how many coffees can be bought within a given budget.
-
-```python
-def get_number_of_coffees(budget, price_per_coffee):
-    # Function body
-```
-
-#### Logic Decisions and Branching
-Conditional statements (`if`, `else`) allow the program to execute different blocks of code based on certain conditions. This concept is demonstrated when deciding if the user's budget is sufficient to buy any coffee.
-
-```python
-if budget < price_per_coffee:
-    # Condition met
-else:
-    # Condition not met
-```
-
-#### Loops
-Loops repeat a block of code multiple times. The `while` loop in `get_number_of_coffees` keeps buying coffee until the budget is depleted.
-
-```python
-while budget >= price_per_coffee:
-    budget -= price_per_coffee
-    number_of_coffees += 1
-```
-
-#### Debugging Techniques
-Debugging is the process of finding and fixing errors in code. The script uses logging for debugging, which is a more advanced and flexible technique compared to simple print statements.
-
-```python
-logging.debug(f"Debug: Budget entered is {budget}")
-```
-
-#### Importing and Configuring Logging
-The script starts by importing the `logging` module and setting up the basic configuration. This demonstrates how to incorporate external libraries and configure them for use in a program.
+Most scripts are built from the same few ideas. Here they are in one short program that works out how much coffee you can afford. ☕
 
 ```python
 import logging
-logging.basicConfig(level=logging.DEBUG, format='%(asctime)s - %(levelname)s - %(message)s')
-```
 
-#### Error Handling with Logging
-Using `try-except` blocks for error handling and logging errors when they occur is crucial for robust programs. This technique allows the program to gracefully handle unexpected inputs or situations.
+logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
-```python
+COFFEE_PRICE = 2.50
+
+
+def cups_i_can_buy(budget, price):
+    """Return how many cups the budget covers."""
+    cups = 0
+    while budget >= price:
+        budget -= price
+        cups += 1
+        logging.debug("Bought cup %d, %.2f left", cups, budget)
+    return cups
+
+
 try:
-    budget = float(input("Enter your budget for coffee: "))
+    budget = float(input("Coffee budget: "))
 except ValueError:
-    logging.error("Invalid input for budget. Please enter a numeric value.")
+    logging.error("Please enter a number, like 10 or 7.50")
+else:
+    cups = cups_i_can_buy(budget, COFFEE_PRICE)
+    if cups >= 3 and COFFEE_PRICE < 3:
+        print(f"{cups} cups. Time for a coffee break!")
+    elif cups > 0:
+        print(f"{cups} cup(s) coming up.")
+    else:
+        print("Not today. Water it is.")
 ```
 
-# Full Python Script
-```python
-import logging
+## What each part does
 
-# Variable Assignments
-coffee_price = 2.50
-num_cups = 5
+| Idea | In the script |
+| :--- | :--- |
+| **Import** | `import logging` loads code from another module |
+| **Variable** | `COFFEE_PRICE = 2.50` gives a value a name |
+| **Function** | `cups_i_can_buy()` is a reusable block with inputs and a result |
+| **Loop** | `while` repeats until the money runs out |
+| **Condition** | `if`, `elif`, and `else` choose a path |
+| **Compound condition** | `and` needs both sides to be true |
+| **Error handling** | `try` and `except` deal with bad input without crashing |
+| **Logging** | `logging.debug()` shows what happened inside |
 
-# Logic Decisions and Branching
-if coffee_price < 3.00:
-    print("I'll take two cups!")
-else:
-    print("Too expensive for me.")
+## Try it
 
-# Functions, Procedures, Calls
-def brew_coffee():
-    print("Brewing coffee...")
-
-brew_coffee()
-
-# Loops
-for cup in range(3):
-    print("Brewing cup", cup+1)
-
-# Debugging Techniques
-logging.basicConfig(level=logging.DEBUG)
-
-def brew_coffee(cups):
-    logging.debug("Brewing %d cups of coffee...", cups)
-
-brew_coffee("two")
-
-# Simple and Compound Conditions within a Programming
-if num_cups >= 3 and coffee_price < 3.00:
-    print("Let's have a coffee break!")
-``` 
+1. Save it as `coffee.py` and run `python3 coffee.py`.
+2. Enter a word instead of a number and see which line runs.
+3. Change `logging.INFO` to `logging.DEBUG` to watch the loop work.

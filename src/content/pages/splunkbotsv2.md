@@ -4,85 +4,11 @@ title: "Splunk BOTSv2"
 permalink: /splunkbotsv2
 ---
 
+A walkthrough of Splunk's Boss of the SOC version 2 (2017) questions. Load the [BOTS v2 dataset](https://github.com/splunk/botsv2) into your own Splunk, or play along on [TryHackMe](https://tryhackme.com).
 
-# Splunk BOTS v2 Recap
+Based on [chan2git/splunk-bots](https://github.com/chan2git/splunk-bots/tree/main).
 
-This Splunk BOTS recap and walkthrough is based on the Version 2 (2017) event. You can download the botsv2 dataset from https://github.com/splunk/botsv2 and load into a Splunk instance, or you can sign up for an account at https://tryhackme.com and play along.
-
-
-## Table of Contents
-
-**Source: [https://github.com/chan2git/splunk-bots/tree/main](https://github.com/chan2git/splunk-bots/tree/main)**
-
-### 100 Series Questions
-
-    * Q101: Amber Turing was hoping for Frothly to be acquired by a potential competitor which fell through, but visited their website to find contact information for their executive team. What is the website domain that she visited?
-
-    * Q102: Amber found the executive contact information and sent him an email. What image file displayed the executive's contact information? Answer example: /path/image.ext
-
-    * Q103: What is the CEO's name? Provide the first and last name.
-
-    * Q104: What is the CEO's email address?
-
-    * Q105: After the initial contact with the CEO, Amber contacted another employee at this competitor. What is that employee's email address?
-
-    * Q106: What is the name of the file attachment that Amber sent to a contact at the competitor?
-
-    * Q107: What is Amber's personal email address?
-
-
-
-### 200 Series Questions
-
-    * Q201: What version of TOR Browser did Amber install to obfuscate her web browsing? Answer guidance: Numeric with one or more delimiter.
-
-    * Q202: What is the public IPv4 address of the server running www.brewertalk[.]com?
-
-    * Q203: Provide the IP address of the system used to run a web vulnerability scan against www.brewertalk[.]com.
-
-    * Q204: The IP address from Q#2 is also being used by a likely different piece of software to attack a URI path. What is the URI path? Answer guidance: Include the leading forward slash in your answer. Do not include the query string or other parts of the URI. Answer example: /phpinfo.php
-
-    * Q205: What SQL function is being abused on the URI path from the previous question?
-
-    * Q206: What was the value of the cookie that Kevin's browser transmitted to the malicious URL as part of an XSS attack? Answer guidance: All digits. Not the cookie name or symbols like an equal sign.
-
-    * Q207: What was the value of the cookie that Kevin's browser transmitted to the malicious URL as part of an XSS attack? Answer guidance: All digits. Not the cookie name or symbols like an equal sign.
-
-
-### 300 Series Questions
-
-    * Q301: Mallory's critical PowerPoint presentation on her MacBook gets encrypted by ransomware on August 18. What is the name of this file after it was encrypted?
-
-    * Q302: There is a Games of Thrones movie file that was encrypted as well. What season and episode is it?
-
-    * Q303: Kevin Lagerfield used a USB drive to move malware onto kutekitten, Mallory's personal MacBook. She ran the malware, which obfuscates itself during execution. Provide the vendor name of the USB drive Kevin likely used. Answer Guidance: Use time correlation to identify the USB drive.
-
-    * Q304: What programming language is at least part of the malware from the question above written in?
-
-    * Q305: When was this malware first seen in the wild?
-
-    * Q306: The malware infecting kutekitten uses dynamic DNS destinations to communicate with two C&C servers shortly after installation. What is the fully-qualified domain name (FQDN) of the first (alphabetically) of these destinations?
-
-    * Q307: From the question above, what is the fully-qualified domain name (FQDN) of the second (alphabetically) contacted C&C server?
-
-
-
-### 400 Series Questions
-
-    * Q401: A Federal law enforcement agency reports that Taedonggang often spear phishes its victims with zip files that have to be opened with a password. What is the name of the attachment sent to Frothly by a malicious Taedonggang actor?
-
-    * Q402: What is the password to open the zip file?
-
-    * Q403: The Taedonggang APT group encrypts most of their traffic with SSL. What is the "SSL Issuer" that they use for the majority of their traffic? Answer guidance: Copy the field exactly, including spaces.
-
-    * Q404: What unusual file (for an American company) does winsys32.dll cause to be downloaded into the Frothly environment?
-
-    * Q405: What is the first and last name of the poor innocent sap who was implicated in the metadata of the file that executed PowerShell Empire on the first victim's workstation? Answer example: John Smith
-
-    * Q406: To maintain persistence in the Frothly network, Taedonggang APT configured several Scheduled Tasks to beacon back to their C2 server. What single webpage is most contacted by these Scheduled Tasks? Answer example: index.php or images.html
-
-
-
+**Jump to:** [100 series](#100-series-questions) · [200 series](#200-series-questions) · [300 series](#300-series-questions) · [400 series](#400-series-questions)
 
 ## 100 Series Questions
 
@@ -104,7 +30,7 @@ When we examine the `src_ip` field, we notice that there's several hits for one 
 We can now run the below SPL query to put the values of the `site` field in a table. It's important to consider that the same site may have been visited multiple times, thus there are multiple hits/counts. We can omit duplicate values by applying the `dedup` command to the field `site` as well.
 
 ```
-index="botsv2" sourcetype="stream:http" src_ip:"10.0.2.101"
+index="botsv2" sourcetype="stream:http" src_ip="10.0.2.101"
 | table site
 | dedup site
 ```
@@ -192,7 +118,7 @@ When examining the events, we can see that there is the field `receiver_email` w
 
 
 
-### Q106: After the initial contact with the CEO, Amber contacted another employee at this competitor. What is that employee's email address?
+### Q106: What is the name of the file attachment that Amber sent to a contact at the competitor?
 
 See solution to Q5.
 
@@ -511,7 +437,7 @@ By going through the results and examining the `content_body` and ctrl+f for "pa
 The hints for this question remind us that there was a IP address scanning Frothly and that we should search this IP address in the sourcetype `stream:tcp` and examine the interesting fields. We can build we below SPL query and place the field `ssl_issuer` in a table:
 
 ```
-index=botsv2 sourcetype:"stream:tcp" 45.77.65.211
+index=botsv2 sourcetype="stream:tcp" 45.77.65.211
 | table ssl_issuer
 ```
 

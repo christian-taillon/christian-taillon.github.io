@@ -1,53 +1,35 @@
 ---
 layout: page
 title: "Token Guard Filter Pipeline"
+description: "An Open WebUI filter that swaps sensitive text for tokens before a prompt leaves your machine."
 permalink: /token_guard
 ---
 
-> **Note**: Token Guard is currently in active development. Please report any bugs or issues at [GitHub Issues](https://github.com/christian-taillon/open-webui-pipelines/blob/main/function/tokenGuard.py)
+Token Guard is a filter for Open WebUI. It replaces sensitive text with placeholder tokens before your prompt goes to an outside model, then puts the original text back in the reply.
 
-## Token Guard Filter
------------------------------------
-Token Guard is a sophisticated OpenWebUI Pipeline-compatible filter designed to protect sensitive information in prompts before they reach external AI models. It works by tokenizing strings according to predefined regular expressions, removing sensitive content from the prompt while maintaining the ability to restore the original content for the user.
+> **Proof of concept.** Test it with your own data before you rely on it. [Get the code](https://github.com/christian-taillon/open-webui-pipelines/blob/main/filter/tokenGuard.py) or [report an issue](https://github.com/christian-taillon/open-webui-pipelines/issues).
 
-### Key Features
-- **Regex-based Filtering**: Utilizes regular expressions to identify and tokenize sensitive information
-- **BYOR (Bring Your Own Regex)**: Users can customize filtering by overwriting default regex patterns
-- **Reversible Tokenization**: Filtered content can be restored to its original form
-- **Future Remote Support**: Planned support for loading regex patterns from private remote repositories
+## How it works
 
-## How It Works
-Token Guard processes prompts through these steps:
-1. Analyzes input text using configured regex patterns
-2. Replaces sensitive content with serialized tokens
-3. Sends sanitized prompt to the AI model
-4. Restores original content in the response for the user
+1. Checks your prompt against a set of regular expressions.
+2. Swaps each match for a token.
+3. Sends the cleaned prompt to the model.
+4. Restores the original text in the reply you see.
 
-### Demo: Token Guard in Action
-----------------------------------
-![token-guard](/video/tokenGuard.gif)
+You can change the patterns in the filter's settings to match your own data.
 
-This demonstration shows Token Guard's privacy protection capabilities:
+## Demo
 
-**Without Token Guard**: 
-- Sensitive information is sent directly to CloudFlare Worker AI
-- External service receives unfiltered personal data
+![Token Guard replacing sensitive text before it reaches the model](/video/tokenGuard.gif)
 
-**With Token Guard Enabled**:
-- Sensitive content is automatically serialized
-- External service only receives sanitized prompts
-- Original content is safely restored in the response
+- **Off:** personal details go straight to Cloudflare Workers AI.
+- **On:** the provider only sees tokens, and you still see the full reply.
 
-### Customization
-------------------------------------
-Token Guard supports two methods of customization:
+## Know the limits
 
-**Current Method**:
-- Direct regex pattern overrides in the filter configuration
-- Immediate implementation of custom patterns
+Regular expressions only catch what they describe. Names, context, and unusual formats can get through, so don't treat this as a complete data loss control.
 
-**Planned Feature**:
-- Remote loading of regex patterns from private repositories
-- JSON-based pattern configuration
-- Enhanced pattern management and distribution
+## Planned
 
+- Load patterns from a private repository
+- Define patterns in JSON

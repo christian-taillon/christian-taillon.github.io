@@ -1,93 +1,73 @@
 ---
 layout: page
 title: "Endpoint Forensics"
+description: "Quick notes for collecting and analyzing disk, memory, and registry evidence."
 permalink: /ep-forensics
 ---
-<link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
 
-# The Forensics Process
-1. Data Acquisition
-2. Data Recovery
-3. Data Analysis
-4. Data Report
+**The process:** acquire, recover, analyze, report. **The response:** contain, remediate, restore.
 
-# Contain | Remediate | Restore
+Collect the most short-lived evidence first: memory, then network connections, then disk.
 
-# DISK | MEMORY | NETWORK | REGISTRY  | LOG ANALYSIS
+**Jump to:** [Disk](#disk) · [Memory](#memory) · [Registry](#registry) · [Tools](#tools)
 
-# Disk Imaging, Recovery, and Analysis
-FTK Imager | DD
-- Acquisition - File -> Create Disk Image - Physical Drive
-- Analysis - File -> Add Evidence Item - Image File
-Analysis - Autopsy GUI (SluethKit)
+## Disk
 
-# Memory
+| Step | Tool |
+| :--- | :--- |
+| Create an image | FTK Imager: **File > Create Disk Image > Physical Drive** |
+| Create an image on Linux | `dd` or `dc3dd`, through a write blocker |
+| Open an image | FTK Imager: **File > Add Evidence Item > Image File** |
+| Analyze | [Autopsy](https://www.autopsy.com/), built on The Sleuth Kit |
 
-### Why?
-System Process
-Running services
-Passwords
-Accessed Files and Multimedia
-Running Applications
-Email/Chats  | Browser Sessions | Clipboard | Malware
+Hash the original and the copy, and write both hashes down.
 
-FTK Imager
-Acquisition - File -> Capture Memory
+## Memory
 
-### Windows Memory
-pagefile.sys used to store virtual memory
-hiberfil.sys - created when windows hybernates
-swapfile.sys - used to store idle and inactive process data
+Memory can hold running processes, network connections, passwords, clipboard contents, browser sessions, chats, and malware that never touches the disk.
 
-### VM Memory
-.vmem	vmware.vmem	Virtual Machine volatile memory file
-.vmss	vmname.vmss	Virtual machine suspend file
-https://kb.vmware.com/s/article/2003941
-https://github.com/onSec-fr/VBoxDump-GUI
+**Capture:** FTK Imager, **File > Capture Memory**.
 
-## Volatility Address Space Support
-Address Spaces
---------------
-- AMD64PagedMemory               - Standard AMD 64-bit address space.
-- ArmAddressSpace                - Address space for ARM processors
-- FileAddressSpace               - This is a direct file AS.
-- HPAKAddressSpace               - This AS supports the HPAK format
-- IA32PagedMemory                - Standard IA-32 paging address space.
-- IA32PagedMemoryPae             - This class implements the IA-32 PAE paging address space. It is responsible
-- LimeAddressSpace               - Address space for Lime
-- LinuxAMD64PagedMemory          - Linux-specific AMD 64-bit address space.
-- MachOAddressSpace              - Address space for mach-o files to support atc-ny memory reader
-- OSXPmemELF                     - This AS supports VirtualBox ELF64 coredump format
-- QemuCoreDumpElf                - This AS supports Qemu ELF32 and ELF64 coredump format
-- SkipDuplicatesAMD64PagedMemory - Windows 8/10-specific AMD 64-bit address space.
-- VMWareAddressSpace             - This AS supports VMware snapshot (VMSS) and saved state (VMSS) files
-- VMWareMetaAddressSpace         - This AS supports the VMEM format with VMSN/VMSS metadata
-- VirtualBoxCoreDumpElf64        - This AS supports VirtualBox ELF64 coredump format
-- WindowsAMD64PagedMemory        - Windows-specific AMD 64-bit address space.
-- WindowsCrashDumpSpace32        - This AS supports windows Crash Dump format
-- WindowsCrashDumpSpace64        - This AS supports windows Crash Dump format
-- WindowsCrashDumpSpace64BitMap  - This AS supports Windows BitMap Crash Dump format
-- WindowsHiberFileSpace32        - This is a hibernate address space for windows hibernation files.
+| File | What it holds |
+| :--- | :--- |
+| `pagefile.sys` | Memory that Windows moved to disk |
+| `hiberfil.sys` | A copy of memory from hibernation or fast startup |
+| `swapfile.sys` | Suspended Windows app data |
+| `.vmem` | Memory of a VMware virtual machine |
+| `.vmss`, `.vmsn` | VMware suspend and snapshot state. Keep it with the `.vmem` file |
 
-# Registry
-Acquisition
-- regedit: Right Click Computer -> Export save as .reg
-- reg export HKLM\
-- FTK Imager - File -> Obtain -> Protected Files -> Password recovery and all registry files
--- To extract from forensic image:  search directory path `%SystemRoot%\System32\Config`. Right click the file you want and select export. For NTUSER.DAT repeat the procedure at `C:\Users\$user$`
-RECmd - https://github.com/EricZimmerman/RECmd
-- check for dirty hives
+**Analyze with [Volatility 3](https://github.com/volatilityfoundation/volatility3).** The original Volatility is archived.
 
-# Extra
-Arsenal Image Mounter https://arsenalrecon.com/products/
-Kape
-https://www.nirsoft.net/
-ShellBags Explorer
-https://www.sans.org/blog/computer-forensic-artifacts-windows-7-shellbags/
-JumpList Explorer
-Magnet Axiom
-SQL Lite Browser
-https://github.com/sqlitebrowser/sqlitebrowser
-https://twitter.com/ericrzimmerman/status/968897244232671234?lang=en
-Shadow Explorer
-https://www.shadowexplorer.com/downloads.html
+```bash
+vol -f memory.raw windows.info       # confirm the image is readable
+vol -f memory.raw windows.pstree     # processes and their parents
+vol -f memory.raw windows.cmdline    # command lines
+vol -f memory.raw windows.netscan    # network connections
+vol -f memory.raw windows.malware.malfind    # injected code
+```
+
+## Registry
+
+| Source | How to collect |
+| :--- | :--- |
+| Live system | FTK Imager: **File > Obtain Protected Files** |
+| One hive, live | `reg save HKLM\SYSTEM system.hiv` |
+| Disk image, system hives | Export from `%SystemRoot%\System32\Config` |
+| Disk image, user hives | Export `C:\Users\<user>\NTUSER.DAT` and `UsrClass.dat` |
+
+Parse hives with [RECmd](https://github.com/EricZimmerman/RECmd) or Registry Explorer. Collect the `.LOG1` and `.LOG2` files too. A "dirty" hive has recent changes that exist only in those logs.
+
+## Tools
+
+| Tool | Use |
+| :--- | :--- |
+| [KAPE](https://www.kroll.com/en/services/cyber/incident-response-recovery/kroll-artifact-parser-and-extractor-kape) | Collect and process key artifacts quickly |
+| [Eric Zimmerman's tools](https://ericzimmerman.github.io/) | ShellBags Explorer, JumpList Explorer, and more |
+| [Arsenal Image Mounter](https://arsenalrecon.com/products/) | Mount disk images as real disks |
+| [NirSoft](https://www.nirsoft.net/) | Small, focused Windows viewers |
+| [DB Browser for SQLite](https://github.com/sqlitebrowser/sqlitebrowser) | Browser and app databases |
+| [ShadowExplorer](https://www.shadowexplorer.com/downloads.html) | Browse volume shadow copies |
+| [VBoxDump-GUI](https://github.com/onSec-fr/VBoxDump-GUI) | Capture memory from a VirtualBox machine |
+| Magnet AXIOM | Commercial all-in-one suite |
+
+**Further reading:** [SANS on ShellBags](https://www.sans.org/blog/computer-forensic-artifacts-windows-7-shellbags/)

@@ -1,133 +1,90 @@
 ---
 layout: page
 title: "Snort and Suricata Rule Guide"
+description: "Rule structure, actions, and working HTTP examples for Snort 3 and Suricata."
 permalink: /snort-suricata-guide
 ---
-# A Guide for Snort/Suricata Rules
 
-In this guide, we'll delve into the details of writing rules for two popular network intrusion detection systems (IDS): Snort and Suricata (my preference).
+Snort and Suricata are open-source network IDS/IPS engines with similar rule languages. I prefer Suricata.
 
-Snort and Suricata are both open-source network intrusion detection and prevention systems (IDS/IPS) used to analyze network traffic and identify potential threats. While they share some similarities, there are key differences:
+| | Snort | Suricata |
+| :--- | :--- | :--- |
+| Maintained by | Cisco Talos | OISF |
+| Multithreaded | Since Snort 3 | Yes |
+| Rules | Snort 2 and Snort 3 syntax differ | Close to Snort 2, with its own keywords |
 
-**Snort**
+Rules don't always move between them unchanged. Check the [differences from Snort](https://docs.suricata.io/en/latest/rules/differences-from-snort.html) and test each one.
 
-Snort, developed by Sourcefire (now owned by Cisco), is one of the oldest and most established IDS/IPS tools. It operates primarily on a single thread, which can limit its speed and performance in high traffic scenarios.
+## Anatomy
 
-Snort uses a rule-driven language for detection, where rules are written to define the type of traffic considered malicious or suspicious. Its community is extensive and many third-party rule sets are available, such as Emerging Threats and Talos.
+```
+action protocol src_ip src_port direction dst_ip dst_port (options)
+```
+
+The part before the parentheses is the header. The options say what to match and how to report it.
+
+## The same rule in both
 
 **Suricata**
 
-Suricata, developed by the Open Information Security Foundation (OISF), is a newer entry to the field. Unlike Snort, Suricata is designed to take advantage of multicore architectures, which can result in improved performance on modern hardware. This means that Suricata can potentially handle higher network throughputs.
-
-Suricata is compatible with Snort rules, providing similar detection capabilities. However, it offers some additional features such as the ability to capture and log network traffic (Network Traffic Recording or NTR), and it also supports more complex rule options that enable advanced threat detection using application layer protocol inspection.
-
-Both these systems use a similar rule syntax, and their purpose is to monitor network traffic to detect malicious activity.
-
-## Table of Contents
-
-1. [Introduction](#introduction)
-2. [Understanding Snort/Suricata Rule Structure](#understanding-snort/suricata-rule-structure)
-3. [Rule Actions](#rule-actions)
-4. [Rule Protocols](#rule-protocols)
-5. [Rule IPs and Ports](#rule-ips-and-ports)
-6. [Rule Direction Operators](#rule-direction-operators)
-7. [Rule Options](#rule-options)
-8. [Writing Your First Snort/Suricata Rule](#writing-your-first-snort/suricata-rule)
-9. [Best Practices](#best-practices)
-
-<a name="introduction"></a>
-## 1. Introduction
-
-Snort and Suricata are IDS that provide real-time traffic analysis and packet logging. They use a rule-based language for detection of malicious network traffic. This guide assumes you have a basic understanding of network concepts.
-
-<a name="understanding-snort/suricata-rule-structure"></a>
-## 2. Understanding Snort/Suricata Rule Structure
-
-Every rule in Snort or Suricata has a specific structure and is composed of two main parts:
-
-- Rule Header: It contains the rule's action, protocol, IP addresses, ports, and the direction of the traffic.
-- Rule Options: It contains alert messages, information about the rule, and additional conditions that packet should fulfill to match the rule.
-
-Here is a basic rule structure:
-
 ```
-action protocol source_IP source_port direction_operator destination_IP destination_port (rule_options)
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"LOCAL Outbound curl user agent"; flow:established,to_server; http.user_agent; content:"curl/"; startswith; classtype:policy-violation; sid:1000001; rev:1;)
 ```
 
-<a name="rule-actions"></a>
-## 3. Rule Actions
-
-The action part of the rule header is the consequence of the rule. It tells Snort or Suricata what to do when it finds a packet that matches the rule criteria. The most common actions are:
-
-- `alert`: Generates an alert and logs the packet.
-- `log`: Logs the packet.
-- `pass`: Ignores the packet.
-- `drop` (Suricata and Snort's inline mode): Drops the packet and logs it.
-- `reject` (Suricata and Snort's inline mode): Blocks the packet and sends a TCP reset if the protocol is TCP or an ICMP port unreachable message if the protocol is UDP.
-
-<a name="rule-protocols"></a>
-## 4. Rule Protocols
-
-The protocol defines which IP protocol the rule applies to. It can be:
-
-- `tcp`: Transmission Control Protocol
-- `udp`: User Datagram Protocol
-- `icmp`: Internet Control Message Protocol
-- `ip`: Internet Protocol
-
-<a name="rule-ips-and-ports"></a>
-## 5. Rule IPs and Ports
-
-You can define source and destination IP addresses and ports in rules. There's a variety of options, including:
-
-- Single IP address: `192.168.1.1`
-- Any IP address: `any`
-- IP range: `[192.168.1.1,192.168.1.2]`
-- Network CIDR: `192.168.1.0/24`
-
-Ports can be specified similarly. You can use a single port `80`, a range of ports `1024:`, `:1024` or `1024:2048`, or `any` for any port.
-
-<a name="rule-direction-operators"></a>
-## 6. Rule Direction
-
- Operators
-
-The direction operator defines the direction of the traffic that the rule applies to. It can be:
-
-- `->`: From the source IP and port to the destination IP and port.
-- `<>`: To and from the source IP and port and the destination IP and port.
-
-<a name="rule-options"></a>
-## 7. Rule Options
-
-Options part of the rule provides more specifics about the conditions that a packet should meet. It's included within parentheses `()`. Common options are:
-
-- `msg`: The alert message that will be printed if the rule fires.
-- `content`: Looks for specific content in the packet payload.
-- `pcre`: Perl Compatible Regular Expressions pattern matching.
-- `sid`: The unique ID for the rule. It's crucial for managing and referencing rules.
-- `rev`: The revision number of the rule. It's important when updating and managing rules.
-- `classtype`: The class type of the rule, which groups it with similar rules.
-
-<a name="writing-your-first-snort/suricata-rule"></a>
-## 8. Writing Your First Snort/Suricata Rule
-
-Here is an example of a basic rule and a description of what it does:
+**Snort 3**
 
 ```
-alert tcp any any -> 192.168.1.0/24 80 (msg:"Possible HTTP GET"; content:"GET"; http_method; sid:1000001; rev:1;)
+alert http (msg:"LOCAL Outbound curl user agent"; flow:established,to_server; http_header:field user-agent; content:"curl/"; classtype:policy-violation; sid:1000001; rev:1;)
 ```
 
-This rule will generate an alert for any TCP packet with any source IP and port going to the CIDR block `192.168.1.0/24` on port 80 with the content "GET" in the HTTP method. The rule has a unique ID `1000001` and a revision number `1`.
+In both, the buffer comes first and `content` after it. The older `content:"GET"; http_method;` order is Snort 2 style.
 
-<a name="best-practices"></a>
-## 9. Best Practices
+## Header
 
-- Each rule should have a unique `sid`.
-- Increase the `rev` number each time you update a rule.
-- Use clear and descriptive messages in the `msg` option.
-- Don't write overly broad rules; they could result in too many false positives.
-- Test your rules in a controlled environment before deploying them into a production environment.
-- Regularly update and manage your rules to keep up with the evolving threat landscape.
+| Part | Options |
+| :--- | :--- |
+| Action | `alert`, `pass`, `drop`, `reject` |
+| Protocol | `ip`, `tcp`, `udp`, `icmp`, or an app protocol such as `http`, `dns`, `tls` |
+| Address | `any`, `10.0.0.0/8`, `[10.0.0.1,10.0.0.2]`, `!10.0.0.1`, `$HOME_NET` |
+| Port | `any`, `80`, `[80,443]`, `1024:`, `:1024`, `1024:2048` |
+| Direction | `->` one way, `<>` both ways |
 
-This guide covers the basics of writing rules for Snort and Suricata. For a deeper understanding, consider referring to their respective official documentation.
+- `drop` needs inline (IPS) mode.
+- In Suricata, `reject` sends a TCP reset or an ICMP error to the sender.
+
+## Common options
+
+| Option | Use |
+| :--- | :--- |
+| `msg` | Alert text |
+| `flow` | Direction and state, such as `established,to_server` |
+| `content` | Bytes to match. Hex goes in pipes: `\|0d 0a\|` |
+| `nocase` | Ignore case for that `content` |
+| `pcre` | Regular expression. Pair it with a `content` match |
+| `threshold` | Limit how often it alerts (Suricata) |
+| `classtype` | Category |
+| `sid`, `rev` | Rule ID and revision |
+
+Use `sid` 1000000 to 1999999 for local rules. That range is [reserved for local use](https://sidallocation.org/).
+
+## Test before you deploy
+
+```bash
+# Suricata: check the rules, then replay a capture
+suricata -T -c /etc/suricata/suricata.yaml -S local.rules
+suricata -r sample.pcap -S local.rules -l ./logs
+
+# Snort 3
+snort -c snort.lua -R local.rules -r sample.pcap -A alert_fast
+```
+
+## Good habits
+
+- Raise `rev` every time you change a rule.
+- Use `flow` and app-layer buffers to cut false positives.
+- Give each rule at least one distinctive `content` match.
+
+## Reference
+
+- [Suricata rules](https://docs.suricata.io/en/latest/rules/index.html)
+- [Snort 3 rule writing guide](https://docs.snort.org/)

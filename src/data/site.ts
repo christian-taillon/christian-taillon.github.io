@@ -21,7 +21,7 @@ export const NAV = [
       { label: 'Splunk Cheatsheet', href: '/spl' },
       { label: 'Splunk Beginner Guide', href: '/spl-beginner' },
       { label: 'KQL Beginner Guide', href: '/kql-guide' },
-      { label: 'Falcon LogScale (FQL)', href: '/logscale' },
+      { label: 'Falcon LogScale (CQL)', href: '/logscale' },
       { label: 'Sigma Rule Guide', href: '/sigma-rule-guide' },
       { label: 'ClamAV Guide', href: '/clamav-guide' },
       { label: 'YARA Rule Guide', href: '/yara-rule-guide' },
@@ -85,7 +85,6 @@ export const NAV = [
       { label: 'AutoIT-Seeker', href: 'https://github.com/christian-taillon/AutoIT-Seeker' },
       { label: 'Container Device Interface', href: '/cdi' },
       { label: 'ParetoPi', href: '/paretopi' },
-      { label: 'DockerPihole', href: 'https://github.com/christian-taillon/docker-pihole' },
       {
         label: 'Splunk Windows Forwarder',
         href: 'https://github.com/christian-taillon/splunk_win_uf',
@@ -126,10 +125,6 @@ export const NAV = [
       { label: 'Security Engineer', href: '/securityengineer' },
       { label: 'Threat Hunter', href: '/th-interview' },
       { label: 'LLM / GenAI Developer', href: '/llmappdev' },
-      {
-        label: 'InfoSec Resources',
-        href: 'https://github.com/christian-taillon/infosec-resources',
-      },
     ],
   },
   { label: 'About', href: '/about/' },

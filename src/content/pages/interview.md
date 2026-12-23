@@ -1,52 +1,43 @@
 ---
 layout: page
 title: "Cyber Interview"
+description: "Open-ended cybersecurity interview questions and the skills they show."
 permalink: /interview
 ---
-<link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
 
-# infosec-interview-questions
-Content hosted at: [github.com/christian-taillon/infosec-interview-questoins](https://github.com/christian-taillon/infosec-interview-questions/)
-Lists of interview questions for those in cyber security are intended to help both the interviewer and the interviewee.
+Questions to help both sides of the table. The full lists are on [GitHub](https://github.com/christian-taillon/infosec-interview-questions/).
 
-## [SOC Questions](https://github.com/christian-taillon/infosec-interview-questions/blob/main/itsec-soc.md)
+**By role:** [SOC analyst](/socinterview) · [Security engineer](/securityengineer) · [Threat hunter](/th-interview) · [LLM / GenAI developer](/llmappdev) · [IT security admin](https://github.com/christian-taillon/infosec-interview-questions/blob/main/itsec-admin.md)
 
-## [IT Security Admin Questions](https://github.com/christian-taillon/infosec-interview-questions/blob/main/itsec-admin.md)
+## Skills to look for
 
+- Inquisitiveness
+- Communication
+- Collaboration
+- Fundamental IT and cyber knowledge
+- Critical thinking
+- Working under pressure
+- Adaptability
 
-## Professional Skills to Assess
-1. Inquisitiveness
-2. Communication
-3. Collaboration
-4. Fundamental IT / Cyber Knowledge
-5. Critical Thinking
-6. Ability to work under pressure
-7. Adaptability
+## Open-ended questions
 
-## General Open-ended Questions
-What makes you want to pursue a career in Cybersecurity?
+**You and your goals**
 
-What do you do when you are AFK?
+- What makes you want a career in cybersecurity?
+- Which part of the field interests you most?
+- Where do you see yourself in 5 years? In 10?
+- What do you do when you're AFK?
 
-How have you pursued Cybersecurity?<br>
-Follow up: Outside of what has been required by school and work?
+**How you learn**
 
-What career/discipline are you interested in Cyber Security?
+- How have you pursued cybersecurity outside of school and work?
+- Describe your home lab.
+- Tell us about a competition you've taken part in.
+- What's your favorite free or paid learning resource?
+- How do you keep up to date?
 
-Where do you see yourself in 5 years?
-Where do you see yourself in 10 years?
+**What you know**
 
-Describe your home lab setup.
-
-Tell us about any competitions you have competed in.
-
-What has been your favorite free or paid education resource?
-
-How do you keep up-to-date outside regular work hours?
-
-Tell us about some cyber-attacks that have happened recently.
-
-How comfortable are you on the command line?
-
-What cybersecurity frameworks or methodologies are you familiar with? (e.g., NIST, MITRE ATT&CK, ISO 27001)
-
+- Tell us about a recent cyberattack. What could have stopped it?
+- How comfortable are you on the command line?
+- Which frameworks have you worked with, such as NIST CSF, MITRE ATT&CK, or ISO 27001?

@@ -1,17 +1,23 @@
 ---
 layout: page
 title: "RC-Files"
+description: "Tips for keeping your shell and editor settings in Git."
 permalink: /rc-files
 ---
-<link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
-# rc-files
-Available on GitHub at [christian-taillon/rc-files](https://github.com/christian-taillon/rc-files) are the RC configurations I use for my Linux environments for some Quality of Life improvements. I primarily work out of Gnome Shell in a Debian 10 environment. My servers are all CentOS Stream. These RC files work well for both for me.
 
-You're millage may vary.
+I keep my shell and editor settings in Git, so a new machine feels like home in a few minutes. Your mileage may vary.
 
-As always, you should review any code/scripts/configuration you get from the internet.
+## Start your own
 
-I highly recommend checking out the [VIM Awesome list](https://github.com/akrawchyk/awesome-vim). <br>
-I also recommend using [VIM-Plug pluggin manager](https://github.com/junegunn/vim-plug).
+1. Put your config files, such as `.zshrc`, `.vimrc`, and `.tmux.conf`, in a Git repository.
+2. Add a small script that links them into your home directory.
+3. Clone the repository and run the script on each new machine.
 
-The [update-home.sh](https://github.com/christian-taillon/rc-files/blob/master/update-home.sh) is a simple script to automate copying over these rc files to my home directory. And sourcing them.
+**Never commit secrets.** Keep tokens and private hostnames in a separate file that Git ignores.
+
+## Useful for Vim
+
+- [awesome-vim](https://github.com/akrawchyk/awesome-vim): a list of plugins and themes
+- [vim-plug](https://github.com/junegunn/vim-plug): a small plugin manager
+
+As always, read any script or config you find on the internet before you run it, mine included.

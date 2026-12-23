@@ -5,8 +5,6 @@ description: "A maintained collection of practical cybersecurity frameworks, tra
 permalink: /cyberresources
 ---
 
-# Cybersecurity Resources
-
 A practical set of resources I would point defenders, engineers, students, and security leaders toward today. This page intentionally avoids hard-coded pricing, resource counts, and other details that become stale quickly.
 
 **Last reviewed: September 25, 2026.**
@@ -54,7 +52,7 @@ A practical set of resources I would point defenders, engineers, students, and s
 - [Splunk Cheatsheet](/spl)
 - [Splunk Beginner Guide](/spl-beginner)
 - [KQL Beginner Guide](/kql-guide)
-- [Falcon LogScale / FQL](/logscale)
+- [Falcon LogScale / CQL](/logscale)
 - [Sigma Rule Guide](/sigma-rule-guide)
 - [YARA Rule Guide](/yara-rule-guide)
 - [Snort and Suricata Rule Guide](/snort-suricata-guide)

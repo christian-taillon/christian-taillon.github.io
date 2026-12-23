@@ -1,368 +1,163 @@
 ---
 layout: page
-title: "KQL Beginner Guide | Azure Kusto Query Language"
-description: "Comprehensive KQL (Kusto Query Language) guide for Azure Log Analytics, Application Insights, and Azure services. Essential queries for cybersecurity and IT operations."
+title: "KQL Beginner Guide | Kusto Query Language"
+description: "KQL basics and security queries for Microsoft Sentinel, Defender XDR, and Azure Monitor."
 permalink: /kql-guide
 ---
 
-<link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
+KQL starts with a table and pipes rows through operators. The same language works in Microsoft Sentinel, Defender XDR advanced hunting, and Azure Monitor Logs.
 
-# KQL (Kusto Query Language) Beginner Guide
-
-Kusto Query Language (KQL) is the powerful query language used across Azure services including Log Analytics, Application Insights, Azure Monitor, and more. This guide provides essential KQL knowledge for cybersecurity professionals and IT operations teams.
-
-## Table of Contents
-- [Basic Concepts](#basic-concepts)
-- [Operators](#operators)
-- [String Operations](#string-operations)
-- [Time Operations](#time-operations)
-- [Aggregation Functions](#aggregation-functions)
-- [Join Operations](#join-operations)
-- [Security Use Cases](#security-use-cases)
-
-## Basic Concepts
-
-### Data Structure
-KQL works with tabular data where:
-- **Tables**: Contain rows of data
-- **Columns**: Named fields in each row
-- **Operators**: Transform or filter data
-- **Functions**: Perform calculations or transformations
-
-### Basic Query Structure
 ```kql
-TableName
-| where ColumnName == "value"
-| project Column1, Column2
-| limit 100
-```
-
-## Operators
-
-### Comparison Operators
-```kql
-// Equality
-SecurityEvent
-| where EventID == 4625
-
-// Inequality
-SecurityEvent
-| where EventID != 4624
-
-// Greater/Less than
-SecurityEvent
-| where EventID > 4620
-SecurityEvent
-| where EventID < 4630
-
-// Contains/Substrings
-SecurityEvent
-| where AccountName contains "admin"
-SecurityEvent
-| where Message startswith "Logon"
-```
-
-### Logical Operators
-```kql
-// AND operator
-SecurityEvent
-| where EventID == 4625 and AccountName contains "admin"
-
-// OR operator
-SecurityEvent
-| where EventID == 4625 or EventID == 4624
-
-// NOT operator
-SecurityEvent
-| where EventID != 4625
-
-// Complex logic
-SecurityEvent
-| where (EventID == 4625 or EventID == 4624) and AccountName !contains "system"
-```
-
-### Range Operations
-```kql
-// Between values (inclusive)
-SecurityEvent
-| where EventID between (4620 .. 4630)
-
-// In list
-SecurityEvent
-| where EventID in (4624, 4625, 4634, 4647)
-
-// Not in list
-SecurityEvent
-| where EventID !in (4624, 4625)
-```
-
-## String Operations
-
-### String Matching
-```kql
-// Case-sensitive contains
-SecurityEvent
-| where Message contains_cs "failed"
-
-// Case-insensitive contains
-SecurityEvent
-| where Message contains "FAILED"
-
-// Regular expressions
-SecurityEvent
-| where AccountName matches regex @"\w+admin\w*"
-
-// Exact match
-SecurityEvent
-| where AccountType == "User"
-```
-
-### String Functions
-```kql
-// Extract substring
-SecurityEvent
-| extend Domain = substring(AccountName, 0, indexof(AccountName, "\\"))
-| extend Username = substring(AccountName, indexof(AccountName, "\\") + 1)
-
-// String replacement
-SecurityEvent
-| extend CleanMessage = replace_string(Message, "Error", "Issue")
-
-// String concatenation
-SecurityEvent
-| extend FullName = strcat(AccountName, " @ ", Computer)
-```
-
-## Time Operations
-
-### Time Filters
-```kql
-// Last 24 hours
 SecurityEvent
 | where TimeGenerated > ago(24h)
-
-// Specific time range
-SecurityEvent
-| where TimeGenerated between (datetime(2024-01-01) .. datetime(2024-01-31))
-
-// Relative time
-SecurityEvent
-| where TimeGenerated > ago(1d) and TimeGenerated < ago(1h)
-
-// Time formatting
-SecurityEvent
-| extend Hour = format_datetime(TimeGenerated, "HH:mm")
-| extend Date = format_datetime(TimeGenerated, "yyyy-MM-dd")
+| where EventID == 4625
+| project TimeGenerated, Computer, TargetAccount
+| take 100
 ```
 
-### Time Calculations
-```kql
-// Time differences
-SecurityEvent
-| sort by TimeGenerated asc
-| extend TimeDiff = prev(TimeGenerated, 1) - TimeGenerated
+**Watch the time column.** Sentinel and Log Analytics use `TimeGenerated`. Defender XDR advanced hunting uses `Timestamp`.
 
-// Binning by time
+**Jump to:** [Filter](#filter) · [Text](#text) · [Time](#time) · [Summarize](#summarize) · [Join](#join) · [Security queries](#security-queries) · [Speed](#keep-it-fast)
+
+## Filter
+
+| Goal | KQL |
+| :--- | :--- |
+| Equal, not equal | `EventID == 4625`, `EventID != 4624` |
+| Equal, ignoring case | `Account =~ "contoso\\admin"` |
+| In a list | `EventID in (4624, 4625, 4634)` |
+| Not in a list | `EventID !in (4624, 4625)` |
+| Range, inclusive | `EventID between (4720 .. 4726)` |
+| Combine | `(EventID == 4624 or EventID == 4625) and LogonType == 10` |
+
+## Text
+
+| Operator | Matches | Case |
+| :--- | :--- | :--- |
+| `has` | A whole term. Fast, uses the index | Ignored |
+| `contains` | Any substring. Slower | Ignored |
+| `startswith` | The beginning | Ignored |
+| `matches regex` | A regular expression | Sensitive |
+
+Add `_cs` for a case-sensitive version (`has_cs`), or `!` to negate (`!has`).
+
+```kql
 SecurityEvent
+| where TimeGenerated > ago(1d)
+| extend Domain = tostring(split(TargetAccount, "\\")[0])
+| extend User = tostring(split(TargetAccount, "\\")[1])
+| extend Label = strcat(User, " on ", Computer)
+```
+
+## Time
+
+```kql
+// Fixed window
+| where TimeGenerated between (datetime(2026-01-01) .. datetime(2026-01-31))
+
+// Between one day and one hour ago
+| where TimeGenerated between (ago(1d) .. ago(1h))
+
+// Count per hour
 | summarize Count = count() by bin(TimeGenerated, 1h)
 
-// Time arithmetic
-SecurityEvent
-| extend FutureTime = TimeGenerated + 1d
-| extend PastTime = TimeGenerated - 2h
+// Gap since the previous event (sort first)
+| sort by TimeGenerated asc
+| extend Gap = TimeGenerated - prev(TimeGenerated)
 ```
 
-## Aggregation Functions
+## Summarize
 
-### Count Operations
+| Goal | KQL |
+| :--- | :--- |
+| Count rows | `summarize count() by EventID` |
+| Count unique values (estimate) | `summarize dcount(Computer)` |
+| Count on a condition | `summarize countif(EventID == 4625)` |
+| First and last seen | `summarize min(TimeGenerated), max(TimeGenerated)` |
+| Latest full row per group | `summarize arg_max(TimeGenerated, *) by Computer` |
+| Collect unique values | `summarize make_set(TargetAccount, 100)` |
+
+## Join
+
 ```kql
-// Simple count
+let Hosts = Heartbeat
+    | where TimeGenerated > ago(1d)
+    | summarize arg_max(TimeGenerated, OSType) by Computer
+    | project Computer, OSType;
 SecurityEvent
-| summarize TotalEvents = count()
-
-// Count by field
-SecurityEvent
-| summarize EventCount = count() by EventID
-
-// Count distinct
-SecurityEvent
-| summarize UniqueComputers = dcount(Computer)
+| where TimeGenerated > ago(1d) and EventID == 4625
+| join kind=leftouter Hosts on Computer
 ```
 
-### Statistical Functions
-```kql
-// Basic statistics
-SecurityEvent
-| summarize
-    Total = count(),
-    Average = avg(EventID),
-    Minimum = min(EventID),
-    Maximum = max(EventID)
-    by EventID
+- `inner` keeps only matches. `leftouter` keeps every left row.
+- Set `kind` yourself. The default, `innerunique`, removes duplicate keys from the left side.
+- Put the smaller table on the left.
 
-// Percentiles
+## Security queries
+
+**Failed logons by account**
+
+```kql
 SecurityEvent
-| summarize
-    P50 = percentile(TimeGenerated, 50),
-    P95 = percentile(TimeGenerated, 95),
-    P99 = percentile(TimeGenerated, 99)
+| where TimeGenerated > ago(24h) and EventID == 4625
+| summarize Attempts = count(), Sources = make_set(IpAddress, 20),
+    First = min(TimeGenerated), Last = max(TimeGenerated)
+    by TargetAccount, Computer
+| where Attempts > 5
+| sort by Attempts desc
 ```
 
-### Advanced Aggregations
-```kql
-// Multiple aggregations
-SecurityEvent
-| summarize
-    EventCount = count(),
-    UniqueAccounts = dcount(AccountName),
-    FirstSeen = min(TimeGenerated),
-    LastSeen = max(TimeGenerated)
-    by Computer, EventID
+**Account lockouts**
 
-// Conditional aggregations
+```kql
 SecurityEvent
-| summarize
-    SuccessfulLogons = countif(EventID == 4624),
-    FailedLogons = countif(EventID == 4625),
-    TotalAttempts = count()
-    by Computer
+| where TimeGenerated > ago(24h) and EventID == 4740
+| project TimeGenerated, Computer, TargetAccount
 ```
 
-## Join Operations
+**Encoded PowerShell**
 
-### Inner Join
-```kql
-// Join security events with computer information
-SecurityEvent
-| join kind=inner (
-    Heartbeat
-    | project Computer, OSType, OSName
-) on Computer
-```
+Needs process command lines enabled in the 4688 audit policy.
 
-### Left Join
-```kql
-// Include all security events, add computer info where available
-SecurityEvent
-| join kind=leftouter (
-    Heartbeat
-    | project Computer, OSType, OSName
-) on Computer
-```
-
-### Multiple Table Joins
-```kql
-// Join multiple tables for comprehensive view
-SecurityEvent
-| join kind=inner (
-    Heartbeat
-    | project Computer, OSType
-) on Computer
-| join kind=leftouter (
-    Update
-    | where Classification == "Security Updates"
-    | summarize LastSecurityUpdate = max(PublishedDate) by Computer
-) on Computer
-```
-
-## Security Use Cases
-
-### Failed Login Analysis
 ```kql
 SecurityEvent
-| where EventID == 4625
-| summarize
-    FailedAttempts = count(),
-    UniqueAccounts = dcount(AccountName),
-    FirstFailure = min(TimeGenerated),
-    LastFailure = max(TimeGenerated)
-    by Computer, AccountName
-| where FailedAttempts > 5
-| order by FailedAttempts desc
+| where TimeGenerated > ago(24h) and EventID == 4688
+| where NewProcessName has_any ("powershell.exe", "pwsh.exe")
+| where CommandLine matches regex @"(?i)\s-e(nc|ncodedcommand)?\s"
+| project TimeGenerated, Computer, Account, ParentProcessName, CommandLine
 ```
 
-### Account Lockout Investigation
-```kql
-SecurityEvent
-| where EventID == 4740
-| project TimeGenerated, Computer, AccountName, CallerComputerName
-| join kind=leftouter (
-    SecurityEvent
-    | where EventID == 4625
-    | where TimeGenerated > ago(1h)
-    | summarize FailedAttempts = count() by AccountName, Computer
-) on AccountName, Computer
-| order by TimeGenerated desc
-```
+**Busy outbound connections (Defender XDR)**
 
-### Suspicious Process Detection
 ```kql
-SecurityEvent
-| where EventID == 4688
-| where NewProcessName contains "powershell.exe"
-| where CommandLine contains "-enc" or CommandLine contains "-encodedcommand"
-| project TimeGenerated, Computer, AccountName, NewProcessName, CommandLine
-| order by TimeGenerated desc
-```
-
-### Network Anomaly Detection
-```kql
-// High volume outbound connections
 DeviceNetworkEvents
-| where ActionType == "ConnectionSuccess"
-| where RemoteIPType == "Public"
-| summarize ConnectionCount = count() by DeviceName, RemoteIP
-| where ConnectionCount > 100
-| order by ConnectionCount desc
+| where Timestamp > ago(1d)
+| where ActionType == "ConnectionSuccess" and RemoteIPType == "Public"
+| summarize Connections = count() by DeviceName, RemoteIP, InitiatingProcessFileName
+| where Connections > 100
+| sort by Connections desc
 ```
 
-### Malware Investigation
+**Executables dropped in Temp or Downloads (Defender XDR)**
+
 ```kql
 DeviceFileEvents
-| where ActionType == "FileCreated"
-| where FolderPath contains "temp" or FolderPath contains "downloads"
-| where FileName endswith ".exe"
-| join kind=leftouter (
-    DeviceProcessEvents
-    | where ActionType == "ProcessCreated"
-    | project DeviceName, FileName, ProcessCommandLine
-) on DeviceName, FileName
-| order by TimeGenerated desc
+| where Timestamp > ago(1d)
+| where ActionType == "FileCreated" and FileName endswith ".exe"
+| where FolderPath has_any ("Temp", "Downloads")
+| project Timestamp, DeviceName, FileName, FolderPath, SHA256, InitiatingProcessFileName
 ```
 
-## Best Practices
+## Keep it fast
 
-### Performance Optimization
-1. **Filter early**: Use `where` clauses as early as possible
-2. **Limit results**: Use `limit` or `take` to reduce data volume
-3. **Use appropriate operators**: Prefer `==` over `contains` when possible
-4. **Avoid full scans**: Always include time filters
+1. Filter on time first, right after the table name.
+2. Use `has` instead of `contains` when you're matching whole words.
+3. Use `=~` instead of `tolower()`.
+4. Add `take 100` while you explore.
 
-### Query Structure
-1. **Start with table selection**
-2. **Apply filters (where)**
-3. **Transform data (extend/project)**
-4. **Aggregate (summarize)**
-5. **Sort and limit results**
+## Reference
 
-### Common Patterns
-```kql
-// Investigation template
-TableName
-| where TimeGenerated > ago(24h)
-| where ConditionField == "suspicious_value"
-| extend AdditionalField = extract("regex", 0, RawData)
-| summarize Count = count() by GroupField
-| order by Count desc
-| limit 100
-```
-
-## Resources
-
-- [Azure KQL Documentation](https://docs.microsoft.com/en-us/azure/kusto/query/)
-- [KQL Quick Reference](https://docs.microsoft.com/en-us/azure/kusto/query/kql-quick-reference)
-- [Log Analytics Query Examples](https://docs.microsoft.com/en-us/azure/azure-monitor/logs/query-examples)
-
----
-
-*This guide covers essential KQL concepts for cybersecurity operations. For advanced topics and specific Azure service integrations, refer to the official Microsoft documentation.*
+- [KQL quick reference](https://learn.microsoft.com/en-us/kusto/query/kql-quick-reference)
+- [KQL best practices](https://learn.microsoft.com/en-us/kusto/query/best-practices)
+- [SecurityEvent columns](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/securityevent)
+- [Advanced hunting tables](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-schema-tables)

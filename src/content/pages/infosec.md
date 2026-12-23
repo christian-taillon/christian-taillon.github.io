@@ -1,123 +1,75 @@
 ---
 layout: page
 title: "Infosec"
+description: "Threat research sources, lookup tools, and how my home lab is set up."
 permalink: /infosec
 ---
-<link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
-# General Infosec
 
-### MITRE ATT&CK Framework
-MITRE ATT&CK is a knowledge base of adversary tactics and techniques. This resource attempts to comprehensively categorize all known methods of accomplishing adversarial tactics.
+For the full, maintained list, see [Cybersecurity Resources](/cyberresources). This page has the smaller set I reach for, plus my home lab notes.
 
-It is a great resource to know how to use. Not something you need to or perhaps even can memorize. I found value in reading through all the different techniques, Googling what I did not understand.
+## Start with MITRE ATT&CK
 
+[MITRE ATT&CK](https://attack.mitre.org/) catalogs how adversaries operate. You don't need to memorize it. I got a lot out of reading through the techniques and looking up whatever I didn't understand.
 
-# Threat Intelligence Resources
+## Threat research
 
-### Threat Intelligence Research Groups
-You will find many threat research publications and blogs. The groups specified bellow generally offer information relevant to an operational level of understanding. Tactical Intelligence sources are provided bellow in Threat Intel Content Development. <br>
+| Source | Good for |
+| :--- | :--- |
+| [CrowdStrike](https://www.crowdstrike.com/en-us/blog/) | Named adversaries and their tradecraft |
+| [Unit 42](https://unit42.paloaltonetworks.com/) | Campaign analysis |
+| [Cisco Talos](https://blog.talosintelligence.com/) | Malware and vulnerability research |
+| [Intel 471](https://intel471.com/blog) | Cybercrime underground |
+| [ThreatConnect](https://threatconnect.com/blog/) | Threat intelligence practice |
+| [CISA advisories](https://www.cisa.gov/news-events/cybersecurity-advisories) | US government alerts |
+| [APT Groups and Operations](https://apt.threattracking.com) | Matching one vendor's group names to another's |
 
-## Security Vendors Threat Blogs
-[CrowdStrike](https://www.crowdstrike.com/blog/)<br>
-[RiskIQ Articles](https://community.riskiq.com/research)<br>
-[PaloAlto's Unit42](https://blog.paloaltonetworks.com/author/unit-42/)<br>
-[Cisco Talos](https://blog.talosintelligence.com/)<br>
-[Intel471](https://intel471.com/blog/)<br>
-[digital_shadows](https://www.digitalshadows.com/blog-and-research/)<br>
-[ThreatConnect Blog](https://threatconnect.com/blog/)<br>
-[DomainTools Blog](https://www.domaintools.com/)
-<br> <br>
+## Lookups
 
-### Federal Agency Threat Blogs
-[CISA Cybersecurity Blog](https://www.cisa.gov/blog-list/Cybersecurity)<br>
-[CERT Alerts](https://us-cert.cisa.gov/ncas/alerts) & [CERT Current Activity](https://us-cert.cisa.gov/ncas/current-activity)
-<br><br>
+| Tool | Look up |
+| :--- | :--- |
+| [VirusTotal](https://www.virustotal.com/) | Files, URLs, domains, IPs |
+| [AlienVault OTX](https://otx.alienvault.com/) | Community indicators |
+| [IBM X-Force Exchange](https://exchange.xforce.ibmcloud.com/) | IPs, URLs, hashes, CVEs |
+| [Talos Intelligence](https://talosintelligence.com/) | IP and domain reputation |
+| [DomainTools Whois](https://whois.domaintools.com/) | Domain registration |
+| [DNSDumpster](https://dnsdumpster.com/) | DNS records and subdomains |
+| [Shodan](https://www.shodan.io/) | Internet-facing systems |
+| [Google Messageheader](https://toolbox.googleapps.com/apps/messageheader/) | Email headers |
 
-### Meet the Adversaries
-###### Resources to learn about the adversaries that are prolific enough to be identified, named, and tracked. <br>
-[APT Groups and Operations Matrix](https://apt.threattracking.com) <br>
-[Crowdstrike Classifications](https://www.crowdstrike.com/blog/meet-the-adversaries/)
-<br><br>
+## Sandboxes
 
+[Hybrid Analysis](https://www.hybrid-analysis.com/) and [Joe Sandbox](https://www.joesandbox.com/) run a file and report what it does. Free tiers can make your upload public, so don't send anything sensitive.
 
-## Basic Web Resources for Operations or Research
-### Sandboxes
-[HybridAnalysis](https://www.hybrid-analysis.com/)<br>
-tags: #windows #macos #linux <br>
-[JoesSandbox Cloud](https://www.joesandbox.com/#windows)<br>
-tags: #windows #macos #android #linux #ios
-<br><br>
+## Train hard, train smart
 
-### Threat Intell Content Development
-[VirusTotal](https://www.virustotal.com/gui/home/url)<br>
-tags: #file #url #domain #host <br>
-[IBM X-Force Exchange](https://exchange.xforce.ibmcloud.com/)<br>
-tags: #ip #url #domain #email #cve #cidr #filehash #filepath #mutex #yara #tag <br>
-[Open Threat Exchange](https://otx.alienvault.com/)<br>
-tags: #ip #url #domain #email #cve #cidr #filehash #filepath #mutex #yara  <br>
-[PassiveTotal](https://community.riskiq.com/search) <br>
-tags: #domains #host #ips #sslcert #contactemail <br>
-[DomainTools](https://whois.domaintools.com/) <br>
-tags: #domain #ip<br>
-[Talos](https://talosintelligence.com/)<br>
-tags: #domain #ip #contactemail <br>
-[ThreatCrowd](https://www.threatcrowd.org/)<br>
-tags: #doamin #ip #email #organization<br>
-[ThreatMiner](https://www.threatminer.org/)<br>
-tags: #domain #ip #filehash #email #ssl #ua #filename #registry #mutex
-<br><br>
+Knowing things matters. Being able to act on them matters just as much, and practice is how you get there.
 
-### Email Analysis Tools
-[Google Admin Toolsbox - Messageheader](https://toolbox.googleapps.com/apps/messageheader/)
-<br><br>
+Capture the flag events teach you how an attacker thinks. Get more from them by also playing defender: record what the attack leaves behind, then hunt for it. Useful sources are system logs, Suricata or Snort, Zeek, and packet captures.
 
+[VulnHub](https://www.vulnhub.com/) has free, deliberately vulnerable virtual machines. After you break into one, try to detect yourself in the logs, then fix the hole.
 
+## My home lab
 
-### External Research Tools
-[DNSDumpster](https://dnsdumpster.com/)<br>
-[Shodan](https://www.shodan.io/)
-<br><br>
+It has grown over the years and it isn't perfect, but it may give you ideas.
 
-### Other Favored Blogs
-[Splunk Blogs](https://www.splunk.com/en_us/blog)<br>
+| Network | What's on it |
+| :--- | :--- |
+| CTF targets | Community-made machines, such as those from VulnHub |
+| Attack targets | Windows and Linux servers and clients that look like a typical office |
+| Monitoring | Security tools and domain services |
+| Clients | My laptops and attacking VMs |
+| Log collection | Logstash and Splunk Universal Forwarder |
 
+A pfSense firewall sits between the lab and my home router.
 
-## Train Hard, Train Smart
-The InfoSec profession does require a good deal of knowledge; but high performing security practitioners are those with an equally impressive skill set through which they can act on that knowledge. Simulations are a great way to strengthen and develop these skills.
+**What I collect**
 
-Capture the Flag or CTF exercises are a great way to understand some of the tools and thought process of an adversary. Typically, CTF style exercises involve compromising systems to find hidden flags which prove the accomplishment of some gained level of access. While they primary simulate activity of an adversary, you can also attempt to monitor the exercise environment and then review the generated artifacts to practice finding attacks in audit data. This can include system logs from a compromised device, a firewall or IDS such as Suricata and Snort, a network traffic analysis tool such as Zeek, or even simply a packet capture from the exercise.
+- **Windows:** Sysmon and the System, Security, and Application logs
+- **Linux:** `/var/log/messages` and `/var/log/secure`, or `/var/log/syslog` and `/var/log/auth.log`
+- **Both:** regular output from tools such as `netstat` and a process list
+- **Network:** Zeek and Suricata logs from Corelight, fed by a mirror port on a $30 TP-Link switch
 
-[VulnHub](https://www.vulnhub.com/) is a created repository of community contributed VMs made vulnerable by design for various training purposes. While you can attempt to detect your self in logs, nothing prohibits you from attempting to secure the VMs from the same attacks you used to gain access.
+**Two tips**
 
-### My home lab consists of the following networks ###
-The following is just some details on what my current home lab looks like. At most, it contains some recommendations. It certainly is not optimal.
-1. A class B network for community made CTF targets such as those from VulnHub.
-2. A class B "Attack Targets" network
-3. Security monitoring controls and domain resources share a VLAN.
-4. A class C client network for my laptops or attacking VMs.
-5. A class B network for log collection (Logstash and Splunk Universal Forwarder)
-6. A Pfsense Firewall that connects to an interface on my home WiFi + Router Combo. This Firewall will be your edge.
-
-The Attack Targets network consists of multiple operating systems both server and client with multiple versions. This network contains various services designed to mimic what might be found in a typical environment. It has grown organically over the years. I advise creating several snapshots of "golden images" that contain configuration for security monitoring software such as Sysmon, Splunk UF, or Logstash. Another alternative is to use something like Ansible or Puppet to automate this configuration.
-
-*Pro Tip: I use KVM; however, if you use ESXi, you can take various partial snapshots before major security updates or periodically. This can allow you to restore or create new VMs from snapshots to test attacks on vulnerabilities you may have patched in your environment. I have found this to save on storage requirement*
-
-### Security Monitoring for Attack Targets ###
-
-**Windows Monitoring**
-1. Sysmon
-2. Windows Event Logs (System, Security, and Application)
-3. Periodic output of various admin tools (netstat, pslist, etc)
-Splunk UF is used to Collect Logs + run scripts
-
-**Linux Monitoring**
-1. /var/log/messages
-2. /var/log/secure
-3. /var/log/syslog (syslog-ng)
-4. /var/log/auth.log
-5. /var/log/faillog
-6. Periodic output of various admin tools (netstat, pslist, etc
-
-  A simple $30 TP link switch allows me to select one network interface to use as a mirror for the rest of my networking interfaces. This allows me to use Corelight with a home client to send Zeek and Suricata logs to my Splunk and ELK stack.
-
-  *Note: I had also performed packet captures with this device in the past; however, am unaware if that would interfere with Corelight currently.*
+- Snapshot a "golden image" that already has your monitoring tools installed. Ansible or Puppet works too.
+- Take a snapshot before major updates, so you can go back and test attacks you've since patched.

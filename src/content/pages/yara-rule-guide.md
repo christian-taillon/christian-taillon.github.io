@@ -1,166 +1,84 @@
 ---
 layout: page
 title: "Yara Rule Guide"
+description: "YARA rule structure, strings, and conditions, with examples you can run."
 permalink: /yara-rule-guide
 ---
-# YARA Rule Guide
 
-YARA is a tool used by malware researchers, security engineers, and threat analysts to identify and classify malware. YARA uses rules, each consisting of a set of strings and a boolean expression, to identify malware.
+YARA finds files that match patterns you describe. Each rule has optional metadata, some strings, and a condition that decides the match.
 
-This guide will walk you through creating a YARA rule.
+> The original YARA is in [maintenance mode](https://github.com/VirusTotal/yara). VirusTotal now develops [YARA-X](https://virustotal.github.io/yara-x/), a rewrite in Rust that runs most existing rules.
 
-## Structure of a YARA Rule
-
-A basic YARA rule consists of:
-
-1. Rule Name
-2. Meta Section
-3. Strings Section
-4. Condition Section
-
-Here is the basic structure:
+## A complete rule
 
 ```yara
-rule Rule_Name {
+rule Suspicious_PE_Downloader
+{
     meta:
-        description = "Your description here"
-        author = "Author's name"
-        date = "Creation date"
-
-    strings:
-        $string1 = "string to be matched"
-        $string2 = {hex to be matched}
-
-    condition:
-        $string1 or $string2
-}
-```
-
-### Rule Name
-
-The rule name is simply the name of your rule. It must start with a letter and can include numbers, _, and -.
-
-### Meta Section
-
-The meta section provides additional information about the rule. This information doesn't influence the rule's operation and is entirely optional.
-
-### Strings Section
-
-The strings section is where you define the strings and hexadecimal bytes that you want YARA to search for. You can define as many or as few as you want.
-
-### Condition Section
-
-The condition section is where you define the logic that YARA will use when searching for matches. If the condition is met, then the rule is considered a match.
-
-## Writing a YARA Rule
-
-Let's walk through writing a basic YARA rule.
-
-```yara
-rule HelloWorld {
-    meta:
-        description = "Detects a simple HelloWorld string"
+        description = "Small PE that references a download API and a URL"
         author = "Your Name"
-        date = "2023-06-02"
+        date = "2026-12-23"
 
     strings:
-        $hw_string = "HelloWorld"
+        $api1 = "URLDownloadToFile" ascii wide
+        $api2 = "WinHttpOpen" ascii wide
+        $url  = /https?:\/\/[a-z0-9.\-]{4,60}\// nocase
 
     condition:
-        $hw_string
+        uint16(0) == 0x5A4D and
+        filesize < 500KB and
+        any of ($api*) and
+        $url
 }
 ```
 
-This rule looks for the string "HelloWorld". If it's found in the target, the rule is considered a match.
+Rule names use letters, digits, and underscores. They can't start with a digit or contain a hyphen.
 
-## Operators and Functions
+## Strings
 
-YARA provides a variety of operators and functions to use in your rules.
+| Type | Example |
+| :--- | :--- |
+| Text | `$a = "cmd.exe" nocase` |
+| Hex | `$b = { 4D 5A 90 00 }` |
+| Hex with wildcards and a jump | `$c = { E8 ?? ?? ?? ?? [2-6] C3 }` |
+| Regex | `$d = /user=[a-z]{3,8}/` |
 
-### Boolean Operators
+| Modifier | Effect |
+| :--- | :--- |
+| `nocase` | Ignore case |
+| `wide` | UTF-16 style, two bytes per character |
+| `ascii` | Plain text. Use with `wide` to match both |
+| `fullword` | Only when not surrounded by letters or digits |
 
-YARA supports standard boolean operators: and, or, not.
+## Conditions
 
-For example:
+| Condition | True when |
+| :--- | :--- |
+| `$a and $b` | Both strings are present |
+| `any of them` | At least one string is present |
+| `2 of ($api*)` | Two **different** `$api` strings are present |
+| `#a >= 3` | `$a` appears three or more times |
+| `$a at 0` | `$a` is at the start of the file |
+| `$a in (0..1024)` | `$a` is in the first 1,024 bytes |
+| `filesize < 1MB` | The file is under 1 MB |
+| `uint16(0) == 0x5A4D` | The file starts with `MZ` |
 
-```yara
-rule BooleanExample {
-    strings:
-        $string1 = "Hello"
-        $string2 = "World"
+`2 of them` counts different strings, not repeats. To count repeats, use `#a`.
 
-    condition:
-        $string1 and $string2
-}
+## Run it
+
+```bash
+yara -r -s rule.yar ./samples     # YARA: recurse and show matching strings
+yr scan rule.yar ./samples        # YARA-X
 ```
 
-This rule will only match if both "Hello" and "World" are found.
+## Tips
 
-### Quantifiers
+- Check cheap things first: file type and size, then strings.
+- Pick strings that would be hard for the author to change.
+- Test on clean files as well as samples.
 
-You can use quantifiers to specify the number of instances of a string.
+## Reference
 
-For example:
-
-```yara
-rule QuantifierExample {
-    strings:
-        $string1 = "Hello"
-
-    condition:
-        2 of them
-}
-```
-
-This rule will only match if "Hello" is found at least twice.
-
-### Positional Operators
-
-You can use positional operators to look for strings at specific positions.
-
-For example:
-
-```yara
-rule PositionalExample {
-    strings:
-        $string1 = "Hello"
-
-    condition:
-        $string1 at 0
-}
-```
-
-This rule will only match if "Hello" is found at the beginning of the file.
-
-### Functions
-
-YARA provides a variety of functions to use in your rules, such as filesize(), int8(), uint16(), etc.
-
-For example:
-
-```yara
-rule FunctionExample {
-    condition:
-        filesize > 100KB
-}
-```
-
-This rule will only match if the file size is greater than 100KB.
-
-## Tips for Writing Effective YARA Rules
-
-1. Be Specific: The more specific your rules are, the fewer false positives you'll have.
-
-2. Test
-
- Your Rules: Always test your rules on multiple samples to ensure they're working correctly.
-
-3. Use Meta Fields: The meta fields can provide useful context about what the rule is meant to detect.
-
-4. Comment Your Rules: Commenting your rules can make it easier for others (or you in the future) to understand what the rule is doing.
-
-5. Keep Up to Date with YARA's Capabilities: YARA is constantly being updated and improved. Make sure you're familiar with its latest capabilities to write the best possible rules.
-
-6. Use Hex Strings for Binary Values: Using hexadecimal strings can be more reliable when matching binary data.
-
-That's it! You're now ready to start writing your own YARA rules. Happy hunting!
+- [Writing YARA rules](https://yara.readthedocs.io/en/stable/writingrules.html)
+- [YARA-X documentation](https://virustotal.github.io/yara-x/docs/)

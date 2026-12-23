@@ -19,7 +19,7 @@ permalink: /zdr-endpoints/
     border-left: 4px solid var(--card-accent);
     box-shadow: 0 18px 36px rgba(0,0,0,0.22);
   }
-  .zdr-hero h1 {
+  .zdr-hero h2 {
     color: #28a745;
     margin-bottom: 15px;
     font-size: 2.5rem;
@@ -427,7 +427,7 @@ permalink: /zdr-endpoints/
 </style>
 
 <div class="zdr-hero">
-  <h1>🔒 Zero Data Retention (ZDR) Endpoints</h1>
+  <h2>🔒 Models that don't keep your data</h2>
   <p>Real-time catalog of OpenRouter endpoints that guarantee no data storage. Your prompts are processed and immediately forgotten.</p>
   <div class="status-badge">
     <div class="status-dot loading"></div>

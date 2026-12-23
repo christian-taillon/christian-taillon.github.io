@@ -3,9 +3,9 @@ layout: page
 title: "ParetoPi"
 permalink: /paretopi
 ---
-<link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
-# pareto-pi
-Simple script for running Open Source Pareto's Anywhere Pi for Bluetooth beacon tracking.
+> **Archived project.** The repository is read-only, so check the current [Pareto Anywhere](https://github.com/reelyactive/pareto-anywhere) documentation before you use these steps.
+
+Scripts for running the open-source Pareto Anywhere on a Raspberry Pi to track Bluetooth beacons.
 
 This project used both https://github.com/reelyactive/barnowl-hci and https://github.com/reelyactive/pareto-anywhere.
 
@@ -13,13 +13,14 @@ This project used both https://github.com/reelyactive/barnowl-hci and https://gi
 It can also be run with [docker](https://github.com/reelyactive/pareto-anywhere)
 
 ## Guided Installation
-clone the paret-project
-```
-git clone git@github.com:christian-taillon/pareto-pi.git
+Clone the project:
+
+```bash
+git clone https://github.com/christian-taillon/pareto-pi.git
 cd pareto-pi
 ```
 
-Install Run the scripts in order following the guidance provided by the prompts
+Run the scripts in order and follow the prompts:
 
 ```
 step1_install_pareto-anywhere.sh
@@ -30,13 +31,12 @@ step5_configure_pareto-anywhere-pi_service.sh
 step6_run_pareto-anywhere-pi_as_service.sh
 ```
 
-## To collect data with Elastic Stack or others review
-Review [README](https://github.com/reelyactive/pareto-anywhere)
+To send the data to Elastic or another tool, see the [Pareto Anywhere README](https://github.com/reelyactive/pareto-anywhere).
 
 ## Examples
-### Machine to Machine Example <br>
+### Machine-readable output
 ![machine](https://github.com/christian-taillon/pareto-pi/blob/main/img/pareto-machine-readable.png?raw=true)
-### Web Interface <br>
+### Web interface
 ![gui](https://github.com/christian-taillon/pareto-pi/blob/main/img/pareto-context-example.png?raw=true)
-### Device <br>
-![gui](https://github.com/christian-taillon/pareto-pi/blob/main/img/device.png?raw=true)
+### Device
+![Raspberry Pi running Pareto Anywhere](https://github.com/christian-taillon/pareto-pi/blob/main/img/device.png?raw=true)
