@@ -111,7 +111,7 @@ Short answers to use as a starting point. In an interview, add an example of you
 
 ## Cryptography
 
-| Question | Answer |
+| Term | Meaning |
 | :--- | :--- |
 | Encoding | Changes the format. Anyone can reverse it |
 | Encryption | Hides data. You need the key to read it |

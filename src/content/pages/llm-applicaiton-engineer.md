@@ -5,8 +5,6 @@ description: "Senior-level questions on LLM security, RAG, quantization, and too
 permalink: /llmappdev
 ---
 
-Senior-level questions, with what a strong answer covers.
-
 **Jump to:** [Security](#security) · [RAG and search](#rag-and-search) · [Quantization](#quantization) · [Models and tools](#models-and-tools)
 
 ## Security

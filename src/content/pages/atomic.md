@@ -27,7 +27,6 @@ Install-AtomicRedTeam -getAtomics
 
 ## Running Atomic Tests
 Run the AtomicTests by typing `Invoke-AtomicTest` into your Powershell terminal. Then type a `-` and the test number you want to run. Review options here: [atomic](https://atomicredteam.io/atomics/)
-Note some
 ```powershell
 # If you want to run the first and second Atomic test for Technique T1218.010
 Invoke-AtomicTest T1218.010-1,2
@@ -111,8 +110,10 @@ T1218.007-1 Msiexec
 T1053.005-1 Scheduled Task/Job: Scheduled Task
 T1547.009-1  Boot or Logon Autostart Execution: Shortcut Modification
 T1204.002-1	Malicious File
+```
 
 ### Extended Untested
+```powershell
 T1071.001-1 Web Protocols
 T1547.001-1 Registry Run Keys / Startup Folder
 T1546.013-1 Event Triggered Execution: PowerShell Profile
@@ -122,6 +123,6 @@ T1027.002-1	Software Packing
 ```
 
 ## Simple Path
-Fail a Password Logon
-Reset a Password
-Query a Registry
+- Fail a Password Logon
+- Reset a Password
+- Query a Registry

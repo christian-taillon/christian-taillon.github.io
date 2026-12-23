@@ -227,7 +227,7 @@ sitemap: false
   }
 </style>
 
-<div class="hero-card">
+<div class="hero-card light-card">
   <h1>Developer AI: OpenCode Go vs Claude Plans</h1>
   <p>
     This page compares subscription throughput and benchmark model mapping for developer-focused AI usage. The key distinction is simple: plan limits describe usable volume, while benchmark rows describe model capability. For this comparison, OpenCode Go is mapped to <strong>GLM-5.1</strong> and Claude Pro / Claude Max are mapped to <strong>Claude Opus 4.6</strong>.

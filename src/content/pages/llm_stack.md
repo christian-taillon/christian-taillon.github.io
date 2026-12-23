@@ -101,7 +101,7 @@ Restart=always
 WantedBy=default.target
 ```
 
-**3.** Let the two containers talk. Create an empty network file, `~/.config/containers/systemd/ai.network`, containing only `[Network]`. Add `Network=ai.network` to the `[Container]` section of both services, then reload and restart them.
+**3.** Let the two containers talk. Create a network file, `~/.config/containers/systemd/ai.network`, containing only `[Network]`. Add `Network=ai.network` to the `[Container]` section of both services, then reload and restart them.
 
 **4.** In Open WebUI, go to the admin **Settings > Web Search**. Turn it on, choose `searxng`, and set the query URL to `http://searxng:8080/search`.
 

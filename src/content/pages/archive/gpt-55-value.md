@@ -9,7 +9,6 @@ sitemap: false
 > **Archived page:** This GPT-5.5-era value analysis is retained for historical reference. For current Artificial Analysis intelligence, cost-per-task, and token-efficiency comparisons, use the [Model Family Explorer](/astra-model-explorer/) and [Coding Agent Explorer](/coding-agent-explorer/).
 <style>
   .lead-copy {
-    color: #333333;
     line-height: 1.75;
     margin: 0 0 18px;
   }

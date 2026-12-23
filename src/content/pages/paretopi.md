@@ -7,10 +7,7 @@ permalink: /paretopi
 
 Scripts for running the open-source Pareto Anywhere on a Raspberry Pi to track Bluetooth beacons.
 
-This project used both https://github.com/reelyactive/barnowl-hci and https://github.com/reelyactive/pareto-anywhere.
-
-
-It can also be run with [docker](https://github.com/reelyactive/pareto-anywhere)
+This project used both [barnowl-hci](https://github.com/reelyactive/barnowl-hci) and [Pareto Anywhere](https://github.com/reelyactive/pareto-anywhere). It can also be run with [Docker](https://github.com/reelyactive/pareto-anywhere).
 
 ## Guided Installation
 Clone the project:
