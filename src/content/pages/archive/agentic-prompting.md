@@ -38,6 +38,9 @@ sitemap: false
   .feature-highlight {
     background: #000000;
     color: white;
+    --tw-prose-bold: #ffffff;
+    --tw-prose-headings: #ffffff;
+    --tw-prose-code: #ffffff;
     padding: 20px;
     border-radius: 8px;
     margin: 20px 0;
