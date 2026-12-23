@@ -537,4 +537,4 @@ permalink: /zdr-endpoints/
   <button class="refresh-btn" onclick="fetchZDREndpoints()">🔄 Refresh Data</button>
 </div>
 
-<script src="/assets/js/zdr-endpoints.js"></script>
+<script src="/assets/js/zdr-endpoints.js?v=20261223"></script>
