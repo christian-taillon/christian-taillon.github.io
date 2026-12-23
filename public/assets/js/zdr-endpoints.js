@@ -5,11 +5,9 @@ let currentSort = 'alphabetical';
 const itemsPerPage = 20;
 
 function getUrl(endpoint) {
-  var match = endpoint.name.match(/\|\s*(.+)$/);
-  if (match && match[1]) {
-    return 'https://huggingface.co/' + match[1];
-  }
-  return 'https://openrouter.ai/models/' + endpoint.model_name;
+  // endpoint.name looks like "Provider | author/model-id", and OpenRouter pages use the model ID.
+  var match = (endpoint.name || '').match(/\|\s*(\S+\/\S+)\s*$/);
+  return match ? 'https://openrouter.ai/' + match[1] : 'https://openrouter.ai/models';
 }
 
 function getModelCompany(modelName) {
@@ -30,7 +28,7 @@ function createCard(endpoint) {
   var card = document.createElement('div');
   card.className = 'endpoint-card';
 
-  var url = 'https://openrouter.ai/' + (endpoint.model_name || endpoint.name);
+  var url = getUrl(endpoint);
   var providerName = endpoint.provider_name || 'Unknown';
   var modelName = endpoint.model_name || endpoint.name;
   var contextLength = (endpoint.context_length || 0).toLocaleString();
@@ -174,13 +172,8 @@ function updateSliderValue(type) {
   var sliderValue = parseFloat(slider.value);
   var cost = sliderToCost(sliderValue, type);
 
-  if (cost < 0.01) {
-    valueDisplay.textContent = '$' + (cost * 1000000).toFixed(2) + '/1M';
-  } else if (cost < 1) {
-    valueDisplay.textContent = '$' + (cost * 1000).toFixed(2) + '/1K';
-  } else {
-    valueDisplay.textContent = '$' + cost.toFixed(2) + '/1M';
-  }
+  // At 100 the maximum is the highest price in the list, so nothing is filtered out.
+  valueDisplay.textContent = sliderValue >= 100 ? 'Any price' : '$' + (cost * 1000000).toFixed(2) + '/1M';
 }
 
 function render() {
