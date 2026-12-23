@@ -8,8 +8,6 @@ sitemap: false
 
 > **Archived page:** This broad early-generation-AI article is retained for historical reference. Current material is maintained in [Agentic SOC](/agentic-soc/), [Agent Sandboxing](/ai-agent-sandboxing/), [LLM Security](/llm_security), and [Token Guard](/token_guard).
 
-# 🤖 AI as InfoSec Ally: Beyond the Hype
-
 > *"AI won't replace cybersecurity professionals - but cybersecurity professionals who effectively use AI will replace those who don't."*
 
 ## 🎯 **Core Philosophy: Augmentation Over Replacement**
@@ -148,7 +146,6 @@ def analyze_threat_indicators(indicators):
 User input: "Find suspicious PowerShell activity from privileged accounts"
 
 AI output:
-```
 # Generated Splunk Query
 index=windows source=powershell event_id=4104 
 | where user IN ("Administrator", "SYSTEM") 

@@ -12,9 +12,9 @@ sitemap: false
 
 LLamaGuard is Meta's LLM GuardRail model designed to detect harmful or inappropriate AI interactions. It can assess user prompt or model response. It evaluates prompts across 13 distinct categories, determining whether content is safe or unsafe and which categories are violated.
 
-This demonstration leaverages OpenWebUI Compatible Pipeline availalbe on [GitHub/christian-taillon/open-webui-pipelines](https://github.com/christian-taillon/open-webui-pipelines/blob/main/function/llama_guard.py) and the OpenWebUI Community as as Function: [LlamaGuard](https://openwebui.com/f/christiant/llamagaurd/).
+This demonstration leverages OpenWebUI Compatible Pipeline available on [GitHub/christian-taillon/open-webui-pipelines](https://github.com/christian-taillon/open-webui-pipelines/blob/main/function/llama_guard.py) and the OpenWebUI Community as a Function: [LlamaGuard](https://openwebui.com/f/christiant/llamagaurd/).
 
-## LlamaGaurd
+## LlamaGuard
 Based on the [MLCommons taxonomy](https://mlcommons.org/2024/04/mlc-aisafety-v0-5-poc/), the AI model has been trained to evaluate and assign safety labels across 13 distinct hazard categories, which are organized in the following table:
 
 | Category Code | Hazard Type               | Description                         |
@@ -42,7 +42,8 @@ In this demonstration, we see LLamaGuard's privacy protection capabilities.
 **No LlamaGuard Filter**: Initially, a user sends sensitive personal information to an external model hosted on CloudFlare. Although the model recognizes this information is sensitive and rejects the user's request, the damage is done and the sensitive information has left the user's system. 
 
 This is seen in the CloudFlare AI Gateway logs. 
-**LlamaGaurd Filter Enabled**: Then the user sends the same prompt through LlamaGaurd Model configured to use the LlamaGaurd Filter.
+
+**LlamaGuard Filter Enabled**: Then the user sends the same prompt through LlamaGuard Model configured to use the LlamaGuard Filter.
 
 With LLamaGuard enabled, the system intercepts and blocks the request. Instead of processing potentially sensitive data, the system returns a privacy violation notice. 
 
