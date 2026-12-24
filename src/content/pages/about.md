@@ -127,19 +127,21 @@ In Cybersecurity, we don't have the luxury of time. Our work demands persistence
   <p class="mt-2 leading-7 text-muted-foreground">Leads ACTRA's threat intelligence operations, analyzing emerging cyber threats and providing strategic insights to protect critical infrastructure and member organizations. Oversees the collection, analysis, and dissemination of actionable intelligence to stakeholders while developing frameworks and fostering information-sharing partnerships across public and private sectors.</p>
 </section>
 
+## Past Roles
+
 <section class="not-prose my-4 rounded-lg border bg-card p-5 text-card-foreground shadow-sm">
   <h3 class="text-lg font-semibold">Board Member @ <a href="https://www.phoenixissa.org/" class="text-primary hover:underline">Phoenix ISSA</a></h3>
-  <p class="mt-2 leading-7 text-muted-foreground">Board member for Phoenix ISSA, which was recognized as <strong class="text-foreground">ISSA Medium Chapter of the Year 2025</strong>. I present on <strong class="text-foreground">security topics</strong>, organize <strong class="text-foreground">educational events</strong>, and help shape our chapter's direction to foster <strong class="text-foreground">professional development</strong> and <strong class="text-foreground">community engagement</strong>.</p>
+  <p class="mt-2 leading-7 text-muted-foreground">Served on the board of Phoenix ISSA, which was recognized as <strong class="text-foreground">ISSA Medium Chapter of the Year 2025</strong>. I presented on <strong class="text-foreground">security topics</strong>, organized <strong class="text-foreground">educational events</strong>, and helped shape the chapter's direction to foster <strong class="text-foreground">professional development</strong> and <strong class="text-foreground">community engagement</strong>.</p>
 </section>
 
 <section class="not-prose my-4 rounded-lg border bg-card p-5 text-card-foreground shadow-sm">
   <h3 class="text-lg font-semibold">Threat Hunter @ <a href="https://www.cyberresilienceinstitute.org/" class="text-primary hover:underline">Cyber Resilience Institute</a></h3>
-  <p class="mt-2 leading-7 text-muted-foreground">As a <strong class="text-foreground">cyber intelligence threat hunter</strong>, I focus on proactively identifying <strong class="text-foreground">advanced persistent threats</strong> and attack patterns before they cause significant damage. I combine <strong class="text-foreground">technical expertise</strong> with <strong class="text-foreground">intelligence analysis</strong> to enhance defense capabilities across sectors.</p>
+  <p class="mt-2 leading-7 text-muted-foreground">As a <strong class="text-foreground">cyber intelligence threat hunter</strong>, I focused on proactively identifying <strong class="text-foreground">advanced persistent threats</strong> and attack patterns before they caused significant damage. I combined <strong class="text-foreground">technical expertise</strong> with <strong class="text-foreground">intelligence analysis</strong> to enhance defense capabilities across sectors.</p>
 </section>
 
 <section class="not-prose my-4 rounded-lg border bg-card p-5 text-card-foreground shadow-sm">
   <h3 class="text-lg font-semibold">Digital Sherlock @ <a href="https://dfrlab.org/digital-sherlocks/" class="text-primary hover:underline">Atlantic Council's DFRLab</a></h3>
-  <p class="mt-2 leading-7 text-muted-foreground">Part of a global community working to combat <strong class="text-foreground">disinformation</strong> and <strong class="text-foreground">online harm</strong>. Through this program, I've developed skills in <strong class="text-foreground">OSINT techniques</strong>, <strong class="text-foreground">geolocation</strong>, <strong class="text-foreground">social media analysis</strong>, and <strong class="text-foreground">digital forensics</strong>. This training enables me to contribute to making the internet safer by investigating <strong class="text-foreground">foreign influence operations</strong> and elevating standards for <strong class="text-foreground">open source research</strong>.</p>
+  <p class="mt-2 leading-7 text-muted-foreground">Took part in a global community working to combat <strong class="text-foreground">disinformation</strong> and <strong class="text-foreground">online harm</strong>. Through this program, I developed skills in <strong class="text-foreground">OSINT techniques</strong>, <strong class="text-foreground">geolocation</strong>, <strong class="text-foreground">social media analysis</strong>, and <strong class="text-foreground">digital forensics</strong>. The training covered investigating <strong class="text-foreground">foreign influence operations</strong> and elevating standards for <strong class="text-foreground">open source research</strong>.</p>
 </section>
 
 ---

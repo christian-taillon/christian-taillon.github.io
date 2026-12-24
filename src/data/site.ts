@@ -29,7 +29,6 @@ export const NAV = [
       { label: 'Cyber Security Resources', href: '/cyberresources' },
       { label: 'Gists', href: 'https://gist.github.com/christian-taillon' },
       { label: 'Endpoint Forensics', href: '/ep-forensics' },
-      { label: 'Sith CheatSheet: Kali', href: '/sith-cheatsheet' },
       { label: 'Recon-ng Guide', href: '/recon-ng' },
       { label: 'DNS OSINT PDF', href: '/download/dns-guide-awnsers.pdf' },
     ],
