@@ -77,8 +77,8 @@ Even smaller models become incredibly powerful when given:
 Traditional security tools look for known patterns. AI can detect **unknown patterns** when given proper context:
 
 ```
-Traditional Approach: Match against 50,000 known IOC signatures
-AI Approach: Process 50 million events and spot patterns that don't belong
+Traditional Approach: Match against known IOC signatures
+AI Approach: Process large event volumes and spot patterns that don't belong
 ```
 
 This is where generative AI changes the game - not by predicting future attacks, but by **recognizing anomalous patterns across massive datasets at scale** that humans or traditional tools would miss.
@@ -93,12 +93,12 @@ The reality: We have more security data than analysts, and junior analysts need 
 
 **Traditional approach:**
 ```
-Senior Analyst (60% tool-specific tasks + 20% mentoring) + Junior Analyst (20% productive)
+Senior Analyst (mostly tool-specific tasks, some mentoring) + Junior Analyst (still learning the tools)
 ```
 
 **AI-enhanced approach:**
 ```
-Senior Analyst (40% strategic work + 20% cross-tool work) + Junior Analyst (70% productive with AI guidance) + AI (tool assistance and knowledge bridging)
+Senior Analyst (more strategic and cross-tool work) + Junior Analyst (productive sooner with AI guidance) + AI (tool assistance and knowledge bridging)
 ```
 
 ### How LLMs Help Different Experience Levels
@@ -167,7 +167,6 @@ def detect_zero_day_anomalies():
     3. Novel process execution chains
     4. Emerging command and control indicators
     
-    Events per second processed: 2,500,000
     Time window: Last 24 hours
     MITRE techniques to cross-reference: T1059, T1086, T1548
     
@@ -177,8 +176,7 @@ def detect_zero_day_anomalies():
     # AI processes massive event stream in real-time
     anomalies = ai_analyzer.process_streaming_events(
         events=event_stream,
-        instructions=prompt,
-        speed="2.5M events/second"
+        instructions=prompt
     )
     
     return prioritize_anomalies_by_risk(anomalies)
@@ -445,27 +443,17 @@ Output in Splunk SPL format with comments explaining each component."
 ### Example Implementation
 
 ```python
-def track_ai_performance():
-    """Monitor AI effectiveness in security operations"""
+def track_ai_performance(baseline, current):
+    """Compare your own measurements from before and after AI assistance"""
     
     metrics = {
-        'mtta_reduction': {
-            'baseline': 45,  # minutes
-            'current': 18,   # minutes  
-            'improvement': '60% reduction'
-        },
-        'query_accuracy': {
-            'total_queries': 1247,
-            'successful_queries': 1189,
-            'accuracy_rate': '95.4%'
-        },
-        'analyst_productivity': {
-            'junior_analysts_cases_per_day': {
-                'before_ai': 8,
-                'with_ai': 23,
-                'improvement': '287% increase'
-            }
-        }
+        'time_to_triage_change': percent_change(
+            baseline.minutes_to_triage, current.minutes_to_triage
+        ),
+        'query_success_rate': current.successful_queries / current.total_queries,
+        'cases_per_day_change': percent_change(
+            baseline.cases_per_day, current.cases_per_day
+        )
     }
     
     return generate_performance_report(metrics)
